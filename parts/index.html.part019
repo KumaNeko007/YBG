@@ -3,7 +3,7 @@ hE3wlMfQcEmgZ0vONlVywqej947jH+jG/l2/6NP4gP8t/+rusSnCWxg9drxJgRFiz7sHnP9ebaFRAtDE
 
 <script>
 'use strict';
-const VERSION='v0.10', VERSION_NAME='一括とりこみ・並べかえ・削除・自動配置版';
+const VERSION='v0.11', VERSION_NAME='とりこみ画面の 見やすさ改善版';
 /* Runtime CSS keeps earlier embedded asset chunks byte-identical to v0.5. */
 const wardLayoutV08=document.createElement('style');wardLayoutV08.id='v08-ward-layout';wardLayoutV08.textContent=`
 @media (orientation:portrait) {
@@ -2931,7 +2931,7 @@ const myStyle=document.createElement('style');myStyle.id='v09-my-costume';myStyl
 #mcTitleRow{display:flex;gap:8px;align-items:center}
 #mcTitleCv{height:150px;width:auto;border:1px solid #e0c98e;border-radius:8px;background:repeating-conic-gradient(#eee 0 25%,#fff 0 50%) 0 0/16px 16px;flex:none}
 #mcTitleBtns{display:flex;flex-direction:column;align-items:flex-start;text-align:left;font-size:13px;color:#6a4a30;gap:2px}
-.mcName{display:flex;align-items:center;gap:8px;margin:10px 0 2px;font-weight:bold;color:var(--wine);font-size:16px}
+.mcName{display:flex;align-items:center;gap:8px;margin:4px 0 8px;font-weight:bold;color:var(--wine);font-size:16px}
 #mcName{flex:1;min-width:0;font-size:18px;padding:8px 10px;border:2px solid #e3c47a;border-radius:10px;background:#fff;color:var(--ink);font-family:var(--ui);-webkit-user-select:text;user-select:text}
 #mcAdv{margin:10px 0 0;text-align:left;font-size:15px;border:1px solid #ead29a;border-radius:10px;padding:4px 8px;background:#fffaf0}
 #mcAdv summary{font-weight:bold;color:var(--wine);cursor:pointer;padding:4px 0}
@@ -2958,6 +2958,7 @@ const myScreen=document.createElement('div');myScreen.id='scrMyCos';myScreen.cla
   <p class="mcNote">向きが 足りないときは 反対の向きを 左右反転して つかいます。<br>正面の 大きな立ち絵が あれば、あとで くわえられます（タイトル・衣装えらび・マニュアルに つかいます）。<br>絵は 描きなおさず、背景だけを 透明にします。</p>
  </div>
  <div id="mcWork" class="hidden">
+  <label class="mcName">名前 <input id="mcName" maxlength="20" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"></label>
   <div id="mcSrc"></div>
   <div id="mcInfo"></div>
   <div class="mcSec">8つの向き <small>（向きを タップ → 下の絵を タップで いれかえ）</small></div>
@@ -2967,7 +2968,6 @@ const myScreen=document.createElement('div');myScreen.id='scrMyCos';myScreen.cla
   <div id="mcFigs"></div>
   <div class="mcSec">タイトル・衣装えらび・マニュアルの絵</div>
   <div id="mcTitleRow"><canvas id="mcTitleCv" width="10" height="10"></canvas><div id="mcTitleBtns"></div></div>
-  <label class="mcName">名前 <input id="mcName" maxlength="20" autocomplete="off" enterkeyhint="done"></label>
   <details id="mcAdv"><summary>こまかい せってい（うまく切れないとき）</summary>
    <label>背景 <select id="mcBg"><option value="auto">自動</option><option value="white">白・明るい色</option><option value="black">黒・暗い色</option><option value="color">そのほかの色</option><option value="alpha">透明（PNG）</option></select></label>
    <label>並び方 <select id="mcGridR"><option value="0">自動</option>${[1,2,3,4,5].map(n=>`<option value="${n}">${n}段</option>`).join('')}</select> × <select id="mcGridC"><option value="0">自動</option>${[1,2,3,4,5,6,8,9].map(n=>`<option value="${n}">${n}列</option>`).join('')}</select></label>
@@ -3085,7 +3085,7 @@ function myShowWork(){$('mcIntro').classList.add('hidden');$('mcWork').classList
   $('mcBg').value=MI.opts.bgMode;$('mcGridR').value=String(MI.opts.grid?MI.opts.grid.rows:0);$('mcGridC').value=String(MI.opts.grid?MI.opts.grid.cols:0);
   $('mcProtect').checked=!!MI.opts.protectWhite;$('mcGround').checked=MI.opts.ground!==false;$('mcSheer').checked=MI.opts.sheer!==false;
   myRenderSources();myRenderAll();myStartAnim();myBatchNav();}
-function myDefaultName(){let n=MY_COSTUMES.length+1,nm;do{nm='とりこみ衣装 '+n;n++;}while(MY_COSTUMES.some(c=>c.name===nm));return nm;}
+
 const MY_BG_NAME={light:'白・明るい色',dark:'黒・暗い色',color:'色つき',alpha:'透明',checker:'市松模様（にせの透明）'};
 function myRenderSources(){const box=$('mcSrc');box.innerHTML='';
   MI.sources.forEach((s,si)=>{if(!s.img&&s.thumb){const c=document.createElement('canvas');c.width=s.thumb.width;c.height=s.thumb.height;const x=c.getContext('2d');x.drawImage(s.thumb,0,0);myDrawBoxes(x,si,s.res&&s.res.size?c.width/s.res.size[0]:1);box.appendChild(c);return;}
@@ -3399,15 +3399,27 @@ function myChoose(title,opts){return new Promise(res=>{const d=document.createEl
 const myV010Style=document.createElement('style');myV010Style.id='v010-my';myV010Style.textContent=`
 .mcChoices{display:flex;flex-direction:column;gap:4px;max-height:55dvh;overflow:auto;margin:8px 0}
 .mcChoices .btn{min-height:44px;font-size:16px;margin:0}
-#mcBatch .mbCard{border:2px solid #e3c47a;border-radius:12px;background:#fffdf6;padding:6px 8px;margin:8px 0;text-align:left}
-#mcBatch .mbCard.done{border-color:#9cc98a;background:#f6fbef}#mcBatch .mbCard.skip{opacity:.55}
-#mcBatch .mbHead{display:flex;align-items:center;gap:6px;font-weight:bold;color:var(--wine);font-size:16px}
-#mcBatch .mbHead canvas{width:58px;height:62px;flex:none}
-#mcBatch .mbHead .st{margin-left:auto;font-size:13px;color:#4a7a30;white-space:nowrap}
-#mcBatch .mbFiles{display:flex;gap:5px;overflow-x:auto;padding:4px 0}
-#mcBatch .mbFiles button{flex:0 0 auto;border:2px solid #e3c47a;border-radius:8px;background:#fff;padding:2px;font-size:11px;color:var(--ink);font-family:var(--ui);display:flex;flex-direction:column;align-items:center}
-#mcBatch .mbFiles button canvas{height:64px;width:auto}
-#mcBatch .mbFiles button.portrait{border-color:#2a7de1}
+#mcBatch .mbLead{font-size:15px;line-height:1.6}
+#mcBatch .mbCard{border:2px solid #e3c47a;border-radius:14px;background:#fffdf6;padding:8px;margin:10px 0;text-align:left;cursor:pointer;-webkit-tap-highlight-color:rgba(142,47,69,.18);touch-action:manipulation}
+#mcBatch .mbCard:active{background:#fff2dc}
+#mcBatch .mbCard.done{border-color:#9cc98a;background:#f6fbef}#mcBatch .mbCard.skip{opacity:.65}
+#mcBatch .mbHead{display:flex;align-items:center;gap:6px;font-weight:bold;color:var(--wine);font-size:17px;margin:0 0 6px}
+#mcBatch .mbHead .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mcBatch .mbHead .go{margin-left:auto;flex:none;font-size:14px;color:#fff;background:var(--wine);border-radius:999px;padding:4px 12px}
+#mcBatch .mbHead .go.ok{background:#5d9a46}
+#mcBatch .mbBody{display:flex;gap:8px;align-items:stretch}
+#mcBatch .mbFront{flex:0 0 31%;align-self:flex-start;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(#fff,#f6ead2);border:1px solid #ecd9a8;border-radius:10px;padding:2px}
+#mcBatch .mbFront canvas{width:100%;height:auto;max-height:220px;object-fit:contain;display:block}
+#mcBatch .mbFront small{font-size:11px;color:#8a6a4a}
+#mcBatch .mbFiles{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start}
+#mcBatch .mbFile{flex:0 1 auto;max-width:100%;display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}
+#mcBatch .mbFile canvas{height:140px;width:auto;max-width:100%;object-fit:contain;background:#fff;border:1px solid #e8d6a6;border-radius:8px;display:block}
+#mcBatch .mbFiles.n1 .mbFile{flex:1 1 100%}#mcBatch .mbFiles.n1 .mbFile canvas{width:100%;height:auto;max-height:230px}
+#mcBatch .mbFiles.n1 .mbFile{align-items:stretch}#mcBatch .mbFiles.n3 .mbFile{align-items:center}#mcBatch .mbFiles.n3 .mbFile canvas{height:110px}#mcBatch .mbFiles.n3 .ft{justify-content:center}#mcBatch .mbFiles.n3 .fix{margin:0;min-height:30px;font-size:12px;padding:1px 8px}
+#mcBatch .mbFile.portrait canvas{border:2px solid #2a7de1}
+#mcBatch .mbFile .ft{display:flex;align-items:center;gap:6px;font-size:12px;color:#6a4a30;flex-wrap:wrap}
+#mcBatch .mbFile .fix{width:auto;min-height:34px;font-size:13px;padding:2px 12px;margin:0 0 0 auto;letter-spacing:0}
+.screen.kbPad>.card{margin-bottom:65vh!important}
 #mcBatchNav{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:2px 0 6px;font-weight:bold;color:var(--wine)}
 #mcBatchNav .btn{width:auto;min-height:40px;font-size:14px;padding:3px 10px;margin:0;letter-spacing:0}
 #scrMyOrder{z-index:6;padding:calc(6px + env(safe-area-inset-top)) 8px calc(6px + env(safe-area-inset-bottom))}
@@ -3440,43 +3452,26 @@ let MB=null;
   const b=document.createElement('div');b.id='mcBatch';b.className='hidden';work.parentElement.insertBefore(b,work);
   const intro=$('mcIntro');const ob=document.createElement('button');ob.className='btn sub';ob.id='mcOrderOpen';ob.textContent='↕ 衣装の 並べかえ・けす・番号・第2のひみつ';intro.appendChild(ob);ob.onclick=()=>openMyOrder();
   $('mcPick').textContent='📂 絵を えらぶ（何枚でも）';})();
-function myGroupName(n){let k=MY_COSTUMES.length+n,nm;do{nm='とりこみ衣装 '+k;k++;}while(MY_COSTUMES.some(c=>c.name===nm));return nm;}
+
 async function myBatchStart(fl){const from=MI?MI.from:'title';MB={from,files:fl.map(f=>({name:f.name||'image',type:f.type||'image/*',blob:f,res:null,thumb:null})),groups:[],cur:-1};
   try{for(let k=0;k<MB.files.length;k++){const f=MB.files[k],lab=`（${k+1}/${MB.files.length}まい目）`;
       myBusy(true,'絵を よみこんでいます'+lab,k/MB.files.length);const img=await myDecode(f.blob);f.scale=img.scale;f.ow=img.ow;f.oh=img.oh;
       /* 一覧用の 小さな絵（デコードした 大きな画素は すぐ すてる） */
       {const t=document.createElement('canvas');t.width=img.w;t.height=img.h;t.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(img.buf),img.w,img.h),0,0);
-        const k2=Math.min(1,320/Math.max(img.w,img.h)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.w*k2));c.height=Math.max(1,Math.round(img.h*k2));const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(t,0,0,c.width,c.height);t.width=1;f.thumb=c;}
+        const k2=Math.min(1,720/Math.max(img.w,img.h)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.w*k2));c.height=Math.max(1,Math.round(img.h*k2));const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(t,0,0,c.width,c.height);t.width=1;f.thumb=c;}
       f.res=await MyCut.run({cmd:'sheet',w:img.w,h:img.h,buf:img.buf,opt:{bgMode:'auto',grid:null,protectWhite:false,ground:true,sheer:true}},p=>{
         myBusy(true,(p.stage==='detect'?'人物を さがしています':`背景を けしています ${p.done+1}/${p.total}`)+lab,(k+(p.stage==='detect'?0.1:0.15+0.85*p.done/Math.max(1,p.total)))/MB.files.length);});
       img.buf=null;}
     myBusy(true,'衣装ごとに まとめています',0.99);
     const info=MB.files.map(f=>({figs:(f.res&&f.res.figs||[]).filter(Boolean).map(x=>({sig:x.sig,feat:x.feat,h:x.h})),portrait:!!(f.res&&f.res.portrait)}));
-    MB.groups=MY_ENG.groupFiles(info).filter(g=>g.reason!=='none').map((g,i)=>({members:g.members,name:myGroupName(i),status:'todo'}));
+    MB.groups=MY_ENG.groupFiles(info).filter(g=>g.reason!=='none').map(g=>({members:g.members,name:'',status:'todo'}));myNameGroups();
     const none=MB.files.filter((f,i)=>!MB.groups.some(g=>g.members.some(m=>m.file===i))).length;
     myBusy(false);myBatchShow(none);}
   catch(e){console.error(e);myBusy(false);toast('絵を しらべられませんでした<br><small>'+String(e&&e.message||e).slice(0,80)+'</small>',6);}}
 const MB_ROLE={sheet:'向きの絵',portrait:'立ち絵'};
-function myBatchShow(none){showOnly('scrMyCos');$('mcIntro').classList.add('hidden');$('mcWork').classList.add('hidden');const B=$('mcBatch');B.classList.remove('hidden');myStopAnim();
-  const todo=MB.groups.filter(g=>g.status==='todo').length,done=MB.groups.filter(g=>g.status==='done').length;
-  B.innerHTML=`<p>${MB.files.length}まいの 絵から <b>${MB.groups.length}着</b>の 衣装を 見つけました${none?`（人物が ない絵 ${none}まいは つかいません）`:''}。<br>まとめかたが ちがうときは 絵を タップして なおしてください。</p><div id="mbList"></div>
-   ${todo?`<button class="btn" id="mbStart">1着ずつ 確認して くわえる（のこり ${todo}着）</button><button class="btn sub" id="mbAll">確認せずに ぜんぶ くわえる</button>`:`<p><b>${done}着</b> くわえました。</p><button class="btn" id="mbEnd">衣装えらびへ</button>`}`;
-  const list=$('mbList');
-  MB.groups.forEach((g,gi)=>{const card=document.createElement('div');card.className='mbCard '+(g.status==='done'?'done':g.status==='skip'?'skip':'');
-    const head=document.createElement('div');head.className='mbHead';const cv=document.createElement('canvas');cv.width=116;cv.height=124;myBatchFront(g,cv);
-    const nm=document.createElement('span');nm.textContent=`${gi+1}. ${g.name}`;const st=document.createElement('span');st.className='st';st.textContent=g.status==='done'?'✓ くわえた':g.status==='skip'?'とばした':'';
-    head.append(cv,nm,st);card.appendChild(head);const fl=document.createElement('div');fl.className='mbFiles';
-    g.members.forEach(m=>{const f=MB.files[m.file],b=document.createElement('button');b.className=m.role==='portrait'?'portrait':'';const t=document.createElement('canvas');t.width=f.thumb?f.thumb.width:10;t.height=f.thumb?f.thumb.height:10;if(f.thumb)t.getContext('2d').drawImage(f.thumb,0,0);
-      const lb=document.createElement('span');const nf=(f.res&&f.res.figs||[]).filter(Boolean).length;lb.textContent=`${MB_ROLE[m.role]}・${nf}人`;b.append(t,lb);b.disabled=g.status==='done';b.onclick=()=>myBatchMove(gi,m.file);fl.appendChild(b);});
-    card.appendChild(fl);list.appendChild(card);});
-  if($('mbStart'))$('mbStart').onclick=()=>myBatchNext();if($('mbAll'))$('mbAll').onclick=()=>myBatchAll();if($('mbEnd'))$('mbEnd').onclick=()=>{const last=MB.groups.filter(g=>g.savedId).pop();const from=MB.from;MB=null;MI={from};myBackToWard(last&&last.savedId);};}
-function myBatchFront(g,cv){/* カードの 小さな正面（ざっくり: 立ち絵か いちばん正面らしい人物） */const x=cv.getContext('2d');x.clearRect(0,0,cv.width,cv.height);let best=null;
-  for(const m of g.members){const f=MB.files[m.file];for(const fg of (f.res&&f.res.figs||[]))if(fg){const sc=(m.role==='portrait'?10:0)+fg.feat.sym+fg.feat.face;if(!best||sc>best.sc)best={fg,sc};}}
-  if(!best)return;const fg=best.fg,c=document.createElement('canvas');c.width=fg.w;c.height=fg.h;c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(fg.data),fg.w,fg.h),0,0);
-  const k=Math.min(cv.width/fg.w,cv.height/fg.h);x.imageSmoothingQuality='high';x.drawImage(c,(cv.width-fg.w*k)/2,(cv.height-fg.h*k)/2,fg.w*k,fg.h*k);}
 async function myBatchMove(gi,fi){const g=MB.groups[gi],m=g.members.find(x=>x.file===fi);const opts=[],acts=[];
   MB.groups.forEach((h,hi)=>{if(hi!==gi&&h.status!=='done'){opts.push(`${hi+1}. ${h.name} へ うつす`);acts.push(()=>{g.members=g.members.filter(x=>x.file!==fi);h.members.push({file:fi,role:'sheet'});h.members.sort((a,b)=>a.file-b.file);});}});
-  opts.push('新しい 衣装に する');acts.push(()=>{g.members=g.members.filter(x=>x.file!==fi);MB.groups.push({members:[{file:fi,role:'sheet'}],name:myGroupName(MB.groups.length),status:'todo'});});
+  opts.push('新しい 衣装に する');acts.push(()=>{g.members=g.members.filter(x=>x.file!==fi);MB.groups.push({members:[{file:fi,role:'sheet'}],name:myNextGroupName(),status:'todo'});});
   if(m.role==='portrait'){opts.push('向きの絵として つかう');acts.push(()=>{m.role='sheet';});}else{opts.push('正面の 立ち絵に する（タイトル・衣装えらび・マニュアル用）');acts.push(()=>{g.members.forEach(x=>{if(x.role==='portrait')x.role='sheet';});m.role='portrait';});}
   opts.push('この絵は つかわない');acts.push(()=>{g.members=g.members.filter(x=>x.file!==fi);});
   const k=await myChoose(`「${MB.files[fi].name.replace(/</g,'&lt;')}」を どうしますか？`,opts);if(k<0)return;acts[k]();
@@ -3841,6 +3836,62 @@ async function myGhRunDeploy(pkg){const c=myGhForm();if(!c.owner||!c.repo||!c.to
 function myDrawBoxes(x,si,k){x.lineWidth=2;x.font='bold 14px sans-serif';
   MI.figs.forEach((f,fi)=>{if(f.src!==si||!f.box)return;const[b0,b1,b2,b3]=f.box.map(v=>v*k);x.strokeStyle=f.isPortrait?'#2a7de1':'#c0392b';x.strokeRect(b0,b1,b2-b0,b3-b1);
     x.fillStyle='rgba(255,255,255,.85)';x.fillRect(b0,b1,18,17);x.fillStyle=f.isPortrait?'#2a7de1':'#c0392b';x.fillText(String(fi+1),b0+3,b1+14);});}
+/* ============ v0.11 とりこみ画面の 見やすさ（名前の 欄・一覧・既定の名前） ============ */
+/* ---- 既定の 名前: 「衣装」＋3けたの 番号（実装したときに つく No. の つづき）。例: いまの 最後が No.111 なら 衣装112・衣装113… ---- */
+function myNameNo(n){return '衣装'+String(n).padStart(3,'0');}
+function myNameBase(){/* まだ 実装していない とりこみ衣装の ぶんだけ 先へ（その順に No. が つくため） */return myNextNumber()+MY_COSTUMES.filter(c=>c.mine&&!c.builtin).length;}
+function myNameUsed(){const u=new Set(MY_COSTUMES.map(c=>c.name));if(typeof MB!=='undefined'&&MB&&MB.groups)MB.groups.forEach(g=>{if(g.name)u.add(g.name);});return u;}
+function myDefaultName(){const u=myNameUsed();let n=myNameBase();while(u.has(myNameNo(n)))n++;return myNameNo(n);}
+function myGroupName(i){const u=myNameUsed();let n=myNameBase()+(i||0);while(u.has(myNameNo(n)))n++;return myNameNo(n);}
+function myNameGroups(){const u=new Set(MY_COSTUMES.map(c=>c.name));let n=myNameBase();for(const g of MB.groups){while(u.has(myNameNo(n)))n++;g.name=myNameNo(n);u.add(g.name);n++;}}
+function myNextGroupName(){const u=myNameUsed();let n=myNameBase()+MB.groups.length;while(u.has(myNameNo(n)))n++;return myNameNo(n);}
+
+/* ---- 一括とりこみの 一覧: 大きな 正面と 元の絵を 横に ならべる。衣装を タップ → その衣装の 確認画面 ---- */
+function myBatchShow(none){showOnly('scrMyCos');$('mcIntro').classList.add('hidden');$('mcWork').classList.add('hidden');const B=$('mcBatch');B.classList.remove('hidden');myStopAnim();
+  if(none!==undefined)MB.none=none;none=MB.none||0;
+  const todo=MB.groups.filter(g=>g.status==='todo').length,done=MB.groups.filter(g=>g.status==='done').length;
+  B.innerHTML=`<p class="mbLead">${MB.files.length}まいの 絵から <b>${MB.groups.length}着</b>の 衣装を 見つけました${none?`（人物が ない絵 ${none}まいは つかいません）`:''}。<br><b>衣装を タップ</b>すると その衣装の 確認画面に すすみます。まとめかたが ちがうときは 絵の下の「なおす」で なおせます。</p><div id="mbList"></div>
+   ${todo?`<button class="btn" id="mbStart">1着ずつ 確認して くわえる（のこり ${todo}着）</button><button class="btn sub" id="mbAll">確認せずに ぜんぶ くわえる</button>`:`<p><b>${done}着</b> くわえました。</p><button class="btn" id="mbEnd">衣装えらびへ</button>`}`;
+  const list=$('mbList');
+  MB.groups.forEach((g,gi)=>{const card=document.createElement('div');card.className='mbCard '+(g.status==='done'?'done':g.status==='skip'?'skip':'');card.setAttribute('role','button');card.tabIndex=0;card.dataset.gi=gi;
+    const head=document.createElement('div');head.className='mbHead';const nm=document.createElement('span');nm.className='nm';nm.textContent=`${gi+1}. ${g.name}`;
+    const go=document.createElement('span');go.className='go'+(g.status==='done'?' ok':'');go.textContent=g.status==='done'?'✓ くわえた':g.status==='skip'?'とばした・確認 ›':'確認する ›';head.append(nm,go);
+    const body=document.createElement('div');body.className='mbBody';
+    const fr=document.createElement('div');fr.className='mbFront';const cv=document.createElement('canvas');cv.width=240;cv.height=300;myBatchFront(g,cv);const fl=document.createElement('small');fl.textContent='正面（自動）';fr.append(cv,fl);
+    const files=document.createElement('div');files.className='mbFiles n'+Math.min(3,g.members.length);
+    g.members.forEach(m=>{const f=MB.files[m.file],box=document.createElement('div');box.className='mbFile'+(m.role==='portrait'?' portrait':'');
+      const t=myBatchThumb(f);
+      const ft=document.createElement('div');ft.className='ft';const nf=(f.res&&f.res.figs||[]).filter(Boolean).length;const lb=document.createElement('span');lb.textContent=g.members.length>=3?(m.role==='portrait'?'立ち絵':''):`${MB_ROLE[m.role]}（${nf}人）`;if(lb.textContent)ft.appendChild(lb);
+      if(g.status!=='done'){const fx=document.createElement('button');fx.className='btn sub fix';fx.textContent='なおす';fx.setAttribute('aria-label',`「${f.name}」の まとめかたを なおす`);fx.onclick=e=>{e.stopPropagation();myBatchMove(gi,m.file);};ft.appendChild(fx);}
+      box.append(t,ft);files.appendChild(box);});
+    body.append(fr,files);card.append(head,body);
+    card.onclick=()=>{if(g.status==='done'){toast('くわえた 衣装は 衣装えらびの「なおす」で なおせます',3);return;}MB.scroll=$('scrMyCos').scrollTop;myBatchOpenGroup(gi);};
+    card.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();card.onclick();}};
+    list.appendChild(card);});
+  if(MB.scroll!=null){const y=MB.scroll;MB.scroll=null;requestAnimationFrame(()=>{$('scrMyCos').scrollTop=y;});}
+  if($('mbStart'))$('mbStart').onclick=()=>myBatchNext();if($('mbAll'))$('mbAll').onclick=()=>myBatchAll();if($('mbEnd'))$('mbEnd').onclick=()=>{const last=MB.groups.filter(g=>g.savedId).pop();const from=MB.from;MB=null;MI={from};myBackToWard(last&&last.savedId);};}
+/* 一覧の 元の絵: 人物の ある ところだけ（まわりの 余白を けずって 大きく 見せる） */
+function myBatchThumb(f){const t=document.createElement('canvas');if(!f.thumb){t.width=t.height=10;return t;}const T=f.thumb,figs=(f.res&&f.res.figs||[]).filter(x=>x&&x.box),k=f.res&&f.res.size?T.width/f.res.size[0]:1;
+  let x0=0,y0=0,x1=T.width,y1=T.height;
+  if(figs.length){x0=Math.min(...figs.map(g=>g.box[0]))*k;y0=Math.min(...figs.map(g=>g.box[1]))*k;x1=Math.max(...figs.map(g=>g.box[2]))*k;y1=Math.max(...figs.map(g=>g.box[3]))*k;
+    const m=Math.max(6,0.05*Math.max(x1-x0,y1-y0));x0=Math.max(0,Math.floor(x0-m));y0=Math.max(0,Math.floor(y0-m));x1=Math.min(T.width,Math.ceil(x1+m));y1=Math.min(T.height,Math.ceil(y1+m));
+    if(x1-x0<8||y1-y0<8){x0=0;y0=0;x1=T.width;y1=T.height;}}
+  t.width=Math.round(x1-x0);t.height=Math.round(y1-y0);t.getContext('2d').drawImage(T,x0,y0,x1-x0,y1-y0,0,0,t.width,t.height);return t;}
+function myBatchFront(g,cv){/* カードの 正面（立ち絵か いちばん 正面らしい 人物）。キャンバスは 表示の 2〜3倍 */const x=cv.getContext('2d');x.clearRect(0,0,cv.width,cv.height);let best=null;
+  for(const m of g.members){const f=MB.files[m.file];for(const fg of (f.res&&f.res.figs||[]))if(fg){const sc=(m.role==='portrait'?10:0)+fg.feat.sym+fg.feat.face;if(!best||sc>best.sc)best={fg,sc};}}
+  if(!best)return;const fg=best.fg,c=document.createElement('canvas');c.width=fg.w;c.height=fg.h;c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(fg.data),fg.w,fg.h),0,0);
+  const pad=6,k=Math.min((cv.width-pad*2)/fg.w,(cv.height-pad*2)/fg.h);x.imageSmoothingQuality='high';x.drawImage(c,(cv.width-fg.w*k)/2,(cv.height-fg.h*k)/2,fg.w*k,fg.h*k);c.width=1;}
+
+/* ---- iPhone: 文字を 入れる 欄が キーボードに かくれないように（その画面の スクロールを うごかす） ---- */
+(function(){let cur=null;const isText=t=>!!t&&!!t.matches&&t.matches('input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]),textarea');
+  const fit=()=>{if(!cur||document.activeElement!==cur)return;const sc=cur.closest('.screen');if(!sc)return;const vv=window.visualViewport,top=vv?vv.offsetTop:0,h=vv?vv.height:innerHeight,r=cur.getBoundingClientRect();
+    if(r.top>=top+8&&r.bottom<=top+h-12)return;/* 見えている ときは うごかさない */
+    const want=top+Math.max(8,Math.min(h*0.25,h-r.height-16));sc.scrollTop+=r.top-want;};
+  document.addEventListener('focusin',e=>{const t=e.target;if(!isText(t)||!t.closest('.screen'))return;cur=t;const sc=t.closest('.screen');sc.classList.add('kbPad');[80,320,650,1000].forEach(ms=>setTimeout(fit,ms));});
+  document.addEventListener('focusout',()=>{setTimeout(()=>{if(isText(document.activeElement))return;document.querySelectorAll('.screen.kbPad').forEach(s=>s.classList.remove('kbPad'));cur=null;
+    if(window.scrollY||document.documentElement.scrollTop)window.scrollTo(0,0);},200);});
+  if(window.visualViewport)visualViewport.addEventListener('resize',()=>{if(cur)setTimeout(fit,30);});})();
+
 async function boot(){
   registerBuiltinMy();await myCostumesInit();myLayoutSync();applyCostumeLayout();loadSave();resize();$('titleVer').textContent=VERSION;$('verTag').textContent=`やっこの冒険 ${VERSION}`;
   const files=[ATLAS.thumbs.file,ATLAS.faces.file,ATLAS.cat.file,ATLAS.catpose.file,ATLAS.catface.file,ATLAS.poses.file,ATLAS.enemy.file,...(ATLAS.objects?[ATLAS.objects.file]:[]),...(ATLAS.goddessface?[ATLAS.goddessface.file]:[]),...Object.values(ATLAS.partner).map(p=>p.file),ATLAS.title,
