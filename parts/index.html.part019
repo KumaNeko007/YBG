@@ -4,7 +4,7 @@ hE3wlMfQcEmgZ0vONlVywqej947jH+jG/l2/6NP4gP8t/+rusSnCWxg9drxJgRFiz7sHnP9ebaFRAtDE
 
 <script>
 'use strict';
-const VERSION='v0.14', VERSION_NAME='衣装の 番号・お気に入り・並べなおし版';
+const VERSION='v0.15', VERSION_NAME='ひみつの 長押し・✏️ 線の 版';
 /* Runtime CSS keeps earlier embedded asset chunks byte-identical to v0.5. */
 const wardLayoutV08=document.createElement('style');wardLayoutV08.id='v08-ward-layout';wardLayoutV08.textContent=`
 @media (orientation:portrait) {
@@ -219,7 +219,7 @@ const CMAP={};COSTUMES.forEach(c=>CMAP[c.id]=c);
 const BARE={id:'base',secret2:true,name:'素体',ab:'衣装の力が なにもない すがた。えらぶと <b>ハードモード</b>（ハートが なくなると やりなおし）。ゲーム中に 衣装の力を うばわれたときも この すがたに なります。',shot:'pearl',col:'#ffffff',trail:'#ffffff',mods:{}};
 /* Normal clothing first, then goddess and base, then the second (20-tap) secret costumes. */
 const secret2Open=()=>!!save.baseNUnlocked;
-/* v8.3.16: 素体（ハードモード）と 素体の絵の選択は、すべて タイトル20回タップの「ふたつめの ひみつ」を解放してから。 */
+/* v8.3.16: 素体（ハードモード）と 素体の絵の選択は、すべて タイトル 10秒 長押しの「ふたつめの ひみつ」（v0.14 までは 20回 タップ）を解放してから。 */
 const DISPLAY_COSTUME_IDS=["basic","sailor","polka","lace","chiffon","crystal","lolita","princess","gothic","maid","hakama","chinaw","chinab","gset15","ynew_maid","gset09","gnew10","ynew_beige","gsmile","gset01","gset02","gset05","ynew_blossom","ynew2_rose","ynew2_ribbon","ynew2_frill","ynew3_lacebow","ynew4_wrap","ynew_lace","ynew_tulle","ynew5_cape","ynew2_bob","v8331_star_snowflower_bob","v8331_star_snowflower_braids","ynew3_pearl","ynew_sheer","ynew_longveil","v8331_flower_veil","ynew2_tennis","ynew_tennis_white","gnew13","gnew11","ynew2_marine","ynew3_sport","v8331_ice_lace","gnew12","v8331_jewel_ice","ynew2_snow","ynew4_icelace","gnew14","gnew15","gnew16","gset12","gset13","ynew2_gold","gtear","ynew5_cross","ynew5_pearl","v8331_star_smooth_onepiece","v8331_star_satin","v8331_star_simple","v8331_star_lace","v8331_star_embroidery","v8331_star_fine_lace","v8331_star_sheer_sleeveless","v8331_star_halter","v8331_star_veil","v8331_star_jewel_veil","v8331_star_short_veil","v8331_star_ribbon","v8331_star_open_sheer","gset03","gset04","gset06","gset07","gset10","gset11","gset16","ynew_moon","ynew_veil","gset08","gset14","goddess"];
 const V04_COSTUME_IDS=["v04_img_9598","v04_img_9594","v04_img_9592","v04_img_9588","v04_img_9583","v04_img_9577","v04_img_9576","v04_img_9575","v04_img_9569","v04_img_9566"];
 const V05_COSTUME_IDS=["v05_img_9565","v05_img_9561","v05_img_9560","v05_img_9551","v05_img_9549","v05_img_9531","v05_img_9532","v05_img_9538","v05_img_9540","v05_img_9544"];
@@ -1909,11 +1909,11 @@ function openRecord(tab){recTab=tab||recTab;showOnly('scrRecord');
     B.querySelectorAll('.album img').forEach(im=>im.onclick=()=>openPhoto(al[+im.dataset.i].d,+im.dataset.i));}
   $('scrRecord').scrollTop=0;}
 $('btnRecordT').onclick=()=>openRecord('stamp');
-/* ---- secret commands: 10 title taps = existing rewards; 20 taps = 2nd secret ----
-   20 taps unlock goddess, special outfits, and extra base choices. The 10-tap
+/* ---- secret commands: 10 title taps = existing rewards; 10-second long press on the title = 2nd secret (v0.15; was 20 taps) ----
+   The long press unlocks goddess, special outfits, and extra base choices. The 10-tap
    reward alone must not unlock these; persist both independently. */
 let titleTaps=[],toastT=0,secretStage=0;
-function toast(html,sec){const t=$('toast');t.innerHTML=html;t.classList.remove('hidden');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.add('hidden'),(sec||3)*1000);}
+function toast0(html,sec){const t=$('toast');t.innerHTML=html;t.classList.remove('hidden');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.add('hidden'),(sec||3)*1000);}
 $('titleCard').addEventListener('click',()=>{
   if($('scrTitle').classList.contains('hidden'))return;
   const now=Date.now();
@@ -1926,9 +1926,7 @@ $('titleCard').addEventListener('click',()=>{
     else toast('✨ ひとつめの ひみつは もう 解放ずみ！',2.5);
     try{drawTitleChar();}catch(e){}
   } else if(count>=20){
-    titleTaps=[];secretStage=0;
-    if(!save.baseNUnlocked){save.baseNUnlocked=true;if(MOVED_BASE_IDS.includes(save.pendingBaseArt)){save.baseArt=save.pendingBaseArt;delete save.pendingBaseArt;}syncOwned();writeSave();sfx('star');toast(`🌸 ふたつめの ひみつ！<br>${COSTUMES.filter(c=>c.secret2).length}着の衣装と 素体（ハードモード／絵 8しゅるい）が つかえるよ`,6.2);}
-    else toast('🌸 ふたつめの ひみつは もう 解放ずみだよ',3);
+    titleTaps=[];secretStage=0;/* v0.15〜 ふたつめの ひみつは タイトルを 10秒 長押し（my_v015_secret.js） */
   }
 });$('btnRecOk').onclick=()=>toTitle();
 /* ============ photos ============ */
@@ -4452,7 +4450,11 @@ async function myDupReview(){try{myImportNoLine();}catch(e){}await myDupReview0(
 #cmpList .cc .ordNo{font-size:11px}
 #mcDup .qline{font-size:13px;margin:4px 0;line-height:1.45}#mcDup .btn.small{width:auto;margin:4px 0}`;document.head.appendChild(st);})();
 
-/* ============ v0.14 切りぬきを なおす（もとに もどす・けす・🪣 バケツ）／ゲームの 絵を そのまま なおす ============
+/* ============ v0.15 切りぬきを なおす（もとに もどす・けす・🪣 バケツ・✏️ 線）／ゲームの 絵を そのまま なおす ============
+   v0.15: 「✏️ 線」を たした（色は パレット・じゆうな 色・💧 スポイト（絵から とる））。線は 🪣 バケツの かべ になり、🪣 が 線を こえて ひろがらない。
+   「線：絵に のこさない」（ふつう）は なおす 画面の 中だけの しきり。「線：絵に のこす」に すると その 色で 絵に かく。
+   線の 記録: {k:'l',p:[x,y,…],r,col:[r,g,b],keep,c}（座標は 元の絵の 画素）。のこさない 線は 絵を かえない。
+   以下 v0.14 から:
    v0.13 の なおす 画面に「🪣 バケツ」（タップした ところと 同じ 色で つながった ところを 一気に もどす／けす）を たした。
    - もどす バケツ: すけている ところ（見えていない 画素）で、元の絵の 色が にている ところを、見えている ところで かこまれた 中だけ もどす
      （外の 背景まで つながる ときは とめる）。けす バケツ: 見えている ところで 色が にている ところを 透明に。
@@ -4464,6 +4466,7 @@ async function myDupReview(){try{myImportNoLine();}catch(e){}await myDupReview0(
      いまの ファイルを そのまま つかう（keep）＝ファイルが 大きく ならない。 */
 var MT_SIZES=[12,26,50],MT_SIZE_NAME=['ほそい','ふつう','ふとい'],MT_BGS=['#2f7d3a','#1d1d26','#ffffff','checker'],MT_BG_NAME=['緑','黒','白','市松'];
 var MT_TOL=[18,36,64],MT_TOL_NAME=['せまい','ふつう','ひろい'];
+var MT_LSIZES=[4,9,18],MT_COLS=['#ff2d55','#1e90ff','#ffd60a','#34c759','#000000','#ffffff'];
 var MT=null;
 function myTouchOrig(f){const s=MI&&MI.sources[f.src];if(!s||!s.res)return null;return f.idx==='p'?s.res.portrait:((s.res.figs||[])[f.idx]||null);}
 function myTouchScale(st,k){const o={...st};if(st.r!=null)o.r=st.r*k;if(st.c)o.c=[st.c[0]*k,st.c[1]*k];if(st.p)o.p=st.p.map(v=>v*k);
@@ -4485,6 +4488,23 @@ function myTouchSeg(D,P,C,rx,ry,rw,rh,S,SW,SH,er,r,ax,ay,bx,by){
       const qx=ax+t*dx-px,qy=ay+t*dy-py;let c=r-Math.sqrt(qx*qx+qy*qy)+0.5;if(c<=0)continue;if(c>1)c=1;const c8=Math.round(c*255),i=(Y-ry)*rw+(X-rx);if(c8<=C[i])continue;C[i]=c8;
       myTouchPix(D,P,i,er,S,X<SW&&Y<SH?(Y*SW+X)*4:-1,c8/255);}}
   return[x0,y0,x1,y1];}
+/* 線を 絵に かく 1区間（のこす 線）: col の 色を 濃さ c で のせる */
+function myTouchLineSeg(D,P,C,rx,ry,rw,rh,r,ax,ay,bx,by,col){
+  const x0=Math.max(rx,Math.floor(Math.min(ax,bx)-r-1)),x1=Math.min(rx+rw-1,Math.ceil(Math.max(ax,bx)+r+1)),y0=Math.max(ry,Math.floor(Math.min(ay,by)-r-1)),y1=Math.min(ry+rh-1,Math.ceil(Math.max(ay,by)+r+1));
+  if(x0>x1||y0>y1)return null;const dx=bx-ax,dy=by-ay,L2=dx*dx+dy*dy;
+  for(let Y=y0;Y<=y1;Y++){const py=Y+0.5;for(let X=x0;X<=x1;X++){const px=X+0.5;let t=L2>0?((px-ax)*dx+(py-ay)*dy)/L2:0;t=t<0?0:t>1?1:t;
+      const qx=ax+t*dx-px,qy=ay+t*dy-py;let c=r-Math.sqrt(qx*qx+qy*qy)+0.5;if(c<=0)continue;if(c>1)c=1;const c8=Math.round(c*255),i=(Y-ry)*rw+(X-rx);if(c8<=C[i])continue;C[i]=c8;
+      const o=i*4,pa=P[o+3]/255,cc=c8/255,oa=cc+pa*(1-cc),kp=pa*(1-cc);D[o]=(col[0]*cc+P[o]*kp)/oa;D[o+1]=(col[1]*cc+P[o+1]*kp)/oa;D[o+2]=(col[2]*cc+P[o+2]*kp)/oa;D[o+3]=Math.round(oa*255);}}
+  return[x0,y0,x1,y1];}
+/* 線の かべ（🪣 が こえない）: VR の 画素ごとに 1。のこす・のこさない どちらの 線も */
+function myTouchWalls(list,vr){let M=null;for(const st of list){if(st.k!=='l'||!st.p||st.p.length<2)continue;if(!M)M=new Uint8Array(vr.w*vr.h);
+    const r=Math.max(0.75,st.r||1),p=st.p,seg=(ax,ay,bx,by)=>{const x0=Math.max(vr.x,Math.floor(Math.min(ax,bx)-r-1)),x1=Math.min(vr.x+vr.w-1,Math.ceil(Math.max(ax,bx)+r+1)),y0=Math.max(vr.y,Math.floor(Math.min(ay,by)-r-1)),y1=Math.min(vr.y+vr.h-1,Math.ceil(Math.max(ay,by)+r+1));
+      const dx=bx-ax,dy=by-ay,L2=dx*dx+dy*dy;for(let Y=y0;Y<=y1;Y++){const py=Y+0.5;for(let X=x0;X<=x1;X++){const px=X+0.5;let t=L2>0?((px-ax)*dx+(py-ay)*dy)/L2:0;t=t<0?0:t>1?1:t;
+        const qx=ax+t*dx-px,qy=ay+t*dy-py;if(qx*qx+qy*qy<=(r+0.35)*(r+0.35))M[(Y-vr.y)*vr.w+(X-vr.x)]=1;}}};
+    if(p.length<4)seg(p[0],p[1],p[0],p[1]);else for(let i=2;i+1<p.length;i+=2)seg(p[i-2],p[i-1],p[i],p[i+1]);}
+  return M;}
+function myTouchHex(c){return'#'+c.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');}
+function myTouchRgb(h){const m=/^#?([0-9a-f]{6})$/i.exec(h||'');if(!m)return[255,45,85];const n=parseInt(m[1],16);return[n>>16&255,n>>8&255,n&255];}
 /* バケツの 区間 */
 function myTouchRuns(D,P,C,rx,ry,rw,rh,S,SW,SH,er,runs){let bx0=1e9,by0=1e9,bx1=-1,by1=-1;
   for(let k=0;k+2<runs.length;k+=3){const Y=runs[k];if(Y<ry||Y>=ry+rh)continue;const a=Math.max(rx,runs[k+1]),b=Math.min(rx+rw-1,runs[k+2]);
@@ -4499,7 +4519,9 @@ function myTouchInpaint(D,C,S,rx,ry,rw,rh,SW){const pend=new Uint8Array(rw*rh);l
       for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=rw||Y>=rh)continue;const j=Y*rw+X;if(pend[j]||D[j*4+3]<128)continue;r+=D[j*4];g+=D[j*4+1];b+=D[j*4+2];n++;}
       if(n>=3||(n>=1&&it>2))upd.push(i,r/n,g/n,b/n);else next.push(i);}
     if(!upd.length)break;for(let k=0;k<upd.length;k+=4){const i=upd[k];D[i*4]=upd[k+1];D[i*4+1]=upd[k+2];D[i*4+2]=upd[k+3];D[i*4+3]=Math.max(D[i*4+3],C[i]);pend[i]=0;}todo=next;}}
-function myTouchStroke(D,P,C,rx,ry,rw,rh,S,SW,SH,st,held){const er=st.m==='e';P.set(D);C.fill(0);
+function myTouchStroke(D,P,C,rx,ry,rw,rh,S,SW,SH,st,held){if(st.k==='l'){if(!st.keep||!st.p||st.p.length<2)return;P.set(D);C.fill(0);const p=st.p,col=st.col||[255,45,85];
+    if(p.length<4)myTouchLineSeg(D,P,C,rx,ry,rw,rh,st.r,p[0],p[1],p[0],p[1],col);else for(let i=2;i+1<p.length;i+=2)myTouchLineSeg(D,P,C,rx,ry,rw,rh,st.r,p[i-2],p[i-1],p[i],p[i+1],col);return;}
+  const er=st.m==='e';P.set(D);C.fill(0);
   if(st.k==='f'){myTouchRuns(D,P,C,rx,ry,rw,rh,S,SW,SH,er,st.runs||[]);}
   else{const p=st.p;if(!p||p.length<2)return;if(p.length<4)myTouchSeg(D,P,C,rx,ry,rw,rh,S,SW,SH,er,st.r,p[0],p[1],p[0],p[1]);
     else for(let i=2;i+1<p.length;i+=2)myTouchSeg(D,P,C,rx,ry,rw,rh,S,SW,SH,er,st.r,p[i-2],p[i-1],p[i],p[i+1]);}
@@ -4526,20 +4548,25 @@ function myTouchOpen(fi){const f=MI&&MI.figs[fi];if(!f)return;const s=MI.sources
       toast(m.list.length?'切りぬきを なおしました<br><small>「くわえる」（なおす）で 保存されます</small>':'なおしを やめて 自動の 切りぬきに もどしました',3);}});}
 function myTouchSession(o){const vr=o.vr,n=vr.w*vr.h;
   const ov=document.createElement('div');ov.id='mtOv';ov.innerHTML=`<div class="mtTop"><b>${o.title||'切りぬきを なおす'}</b><button class="btn sub" id="mtNo">やめる</button><button class="btn" id="mtOk">できた</button></div>
-<div class="mtHint">すけて しまった ところは「🖌 もとに もどす」、はみ出た 背景は「🧽 けす」で なぞる。「🪣 バケツ」に すると タップした ところと 同じ 色の ところが 一気に かわります。<br>1本指で なぞる・2本指で うごかす／ひろげる</div>
+<div class="mtHint">🖌 すけた ところを もどす・🧽 はみ出た 背景を けす（なぞる）。🪣 は 同じ 色の ところを 一気に。ひろがりすぎる ときは ✏️ 線で しきる（線の むこうへは ひろがらない）。<br>1本指で なぞる・2本指で うごかす／ひろげる</div>
 <div id="mtStage"><canvas id="mtCv"></canvas></div>
-<div class="mtBar"><button class="btn sub mtOn" id="mtR">🖌 もとに もどす</button><button class="btn sub" id="mtE">🧽 けす</button><button class="btn sub" id="mtBk">🪣 バケツ</button><button class="btn sub" id="mtUndo">↶ ひとつ まえ</button></div>
-<div class="mtBar"><button class="btn sub" id="mtSz"></button><button class="btn sub" id="mtTol"></button><button class="btn sub" id="mtBg"></button><button class="btn sub" id="mtGh"></button><button class="btn sub" id="mtFit">ぜんたい</button><button class="btn sub" id="mtClr">はじめに もどす</button></div>`;
+<div class="mtBar"><button class="btn sub mtOn" id="mtR">🖌 もとに もどす</button><button class="btn sub" id="mtE">🧽 けす</button><button class="btn sub" id="mtBk">🪣 バケツ</button><button class="btn sub" id="mtLn">✏️ 線</button><button class="btn sub" id="mtUndo">↶ ひとつ まえ</button></div>
+<div class="mtBar" id="mtPal" style="display:none"></div>
+<div class="mtBar"><button class="btn sub" id="mtSz"></button><button class="btn sub" id="mtTol"></button><button class="btn sub" id="mtCol"></button><button class="btn sub" id="mtDrop">💧 スポイト</button><button class="btn sub" id="mtKeep"></button><button class="btn sub" id="mtBg"></button><button class="btn sub" id="mtGh"></button><button class="btn sub" id="mtFit">ぜんたい</button><button class="btn sub" id="mtClr">はじめに もどす</button></div>`;
   document.body.appendChild(ov);
   const base=myTouchBase(o.o,vr),img=new ImageData(vr.w,vr.h),gd=new Uint8ClampedArray(n*4),S=o.S;
   for(let y=0;y<vr.h;y++)gd.set(S.subarray(((vr.y+y)*o.SW+vr.x)*4,((vr.y+y)*o.SW+vr.x+vr.w)*4),y*vr.w*4);
-  const oc=document.createElement('canvas');oc.width=vr.w;oc.height=vr.h;const gc=document.createElement('canvas');gc.width=vr.w;gc.height=vr.h;gc.getContext('2d').putImageData(new ImageData(gd,vr.w,vr.h),0,0);
+  const oc=document.createElement('canvas');oc.width=vr.w;oc.height=vr.h;const lc=document.createElement('canvas');lc.width=vr.w;lc.height=vr.h;const gc=document.createElement('canvas');gc.width=vr.w;gc.height=vr.h;gc.getContext('2d').putImageData(new ImageData(gd,vr.w,vr.h),0,0);
   const ck=document.createElement('canvas');ck.width=16;ck.height=16;{const x=ck.getContext('2d');x.fillStyle='#d8d8d8';x.fillRect(0,0,16,16);x.fillStyle='#ffffff';x.fillRect(0,0,8,8);x.fillRect(8,8,8,8);}
-  MT={...o,list:o.list.slice(),others:o.others||[],changed:false,base,img,P:new Uint8ClampedArray(n*4),C:new Uint8Array(n),oc,gc,ck,cv:$('mtCv'),mode:'r',size:1,bg:0,ghost:false,bucket:false,tol:1,
+  MT={...o,list:o.list.slice(),others:o.others||[],changed:false,base,img,P:new Uint8ClampedArray(n*4),C:new Uint8Array(n),oc,gc,ck,cv:$('mtCv'),mode:'r',size:1,bg:0,ghost:false,bucket:false,tol:1,line:false,col:MT_COLS[0],keep:false,pick:false,lc,
     sc:1,tx:0,ty:0,dpr:Math.min(2,window.devicePixelRatio||1),ptrs:new Map(),cur:null,pend:null,gest:null,lock:false,cursor:null,raf:0};
-  MT.ctx=MT.cv.getContext('2d');myTouchRebuild();myTouchSize();myTouchFit();myTouchLabels();
+  MT.ctx=MT.cv.getContext('2d');myTouchPalette();myTouchRebuild();myTouchSize();myTouchFit();myTouchLabels();
   const set=(id,fn)=>{$(id).onclick=fn;};
-  set('mtR',()=>{MT.mode='r';myTouchLabels();});set('mtE',()=>{MT.mode='e';myTouchLabels();});set('mtBk',()=>{MT.bucket=!MT.bucket;myTouchLabels();toast(MT.bucket?'🪣 バケツ: タップした ところと 同じ 色の ところが 一気に かわります':'🖌 なぞる に もどしました',2.5);});
+  set('mtR',()=>{MT.mode='r';MT.line=false;MT.pick=false;myTouchLabels();});set('mtE',()=>{MT.mode='e';MT.line=false;MT.pick=false;myTouchLabels();});
+  set('mtBk',()=>{MT.bucket=!MT.bucket;if(MT.bucket)MT.line=false;MT.pick=false;myTouchLabels();toast(MT.bucket?'🪣 バケツ: タップした ところと 同じ 色の ところが 一気に かわります。✏️ 線は こえません':'🖌 なぞる に もどしました',2.5);});
+  set('mtLn',()=>{MT.line=!MT.line;if(MT.line)MT.bucket=false;MT.pick=false;myTouchLabels();myTouchPaint();if(MT.line)toast('✏️ 線: なぞって しきりを かきます。🪣 バケツは 線を こえません',2.5);});
+  set('mtCol',()=>{const p=$('mtPal');p.style.display=p.style.display==='none'?'':'none';myTouchSize();myTouchPaint();});
+  set('mtKeep',()=>{MT.keep=!MT.keep;myTouchLabels();toast(MT.keep?'これから かく 線は その 色で 絵に のこります':'これから かく 線は しきり だけ（絵には のこりません）',2.5);});
   set('mtSz',()=>{MT.size=(MT.size+1)%3;myTouchLabels();});set('mtTol',()=>{MT.tol=(MT.tol+1)%3;myTouchLabels();});set('mtBg',()=>{MT.bg=(MT.bg+1)%MT_BGS.length;myTouchLabels();myTouchPaint();});
   set('mtGh',()=>{MT.ghost=!MT.ghost;myTouchLabels();myTouchPaint();});set('mtFit',()=>{myTouchFit();myTouchPaint();});
   set('mtUndo',()=>{if(!MT.list.length){toast('もどす ものが ありません',2);return;}MT.list.pop();MT.changed=true;myTouchRebuild();myTouchPaint();});
@@ -4548,29 +4575,48 @@ function myTouchSession(o){const vr=o.vr,n=vr.w*vr.h;
   set('mtOk',()=>myTouchClose(true));
   const cv=MT.cv;cv.addEventListener('pointerdown',myTouchDown);cv.addEventListener('pointermove',myTouchMove);['pointerup','pointercancel','pointerleave'].forEach(t=>cv.addEventListener(t,myTouchUp));
   MT.onrs=()=>{myTouchSize();myTouchPaint();};window.addEventListener('resize',MT.onrs);myTouchPaint();}
-function myTouchLabels(){$('mtR').classList.toggle('mtOn',MT.mode==='r');$('mtE').classList.toggle('mtOn',MT.mode==='e');$('mtBk').classList.toggle('mtOn',MT.bucket);$('mtSz').textContent='ふとさ：'+MT_SIZE_NAME[MT.size];
+function myTouchLabels(){const ln=MT.line;$('mtR').classList.toggle('mtOn',!ln&&MT.mode==='r');$('mtE').classList.toggle('mtOn',!ln&&MT.mode==='e');$('mtBk').classList.toggle('mtOn',MT.bucket);$('mtLn').classList.toggle('mtOn',ln);$('mtSz').textContent='ふとさ：'+MT_SIZE_NAME[MT.size];
   $('mtTol').textContent='にている色：'+MT_TOL_NAME[MT.tol];$('mtSz').style.display=MT.bucket?'none':'';$('mtTol').style.display=MT.bucket?'':'none';
+  $('mtCol').innerHTML=`色 <span class="mtDot" style="background:${MT.col}"></span>`;$('mtCol').style.display=ln?'':'none';$('mtDrop').style.display=ln?'':'none';$('mtDrop').classList.toggle('mtOn',!!MT.pick);$('mtKeep').textContent=MT.keep?'線：絵に のこす':'線：絵に のこさない';$('mtKeep').style.display=ln?'':'none';
+  if(!ln&&$('mtPal').style.display!=='none'){$('mtPal').style.display='none';myTouchSize();}
   $('mtBg').textContent='うしろの色：'+MT_BG_NAME[MT.bg];$('mtGh').textContent=MT.ghost?'元の色：うすく 見せる':'元の色：見せない';}
+function myTouchPalette(){const p=$('mtPal');p.innerHTML=MT_COLS.map(c=>`<button class="mtSw" data-c="${c}" style="background:${c}"></button>`).join('')+
+    `<label class="btn sub mtPick">🎨 じゆうな 色<input type="color" id="mtColIn" value="${MT.col}"></label>`;
+  p.querySelectorAll('.mtSw').forEach(b=>b.onclick=()=>{MT.col=b.dataset.c;MT.pick=false;myTouchLabels();});
+  $('mtColIn').oninput=e=>{MT.col=e.target.value;MT.pick=false;myTouchLabels();};
+  $('mtDrop').onclick=()=>{MT.pick=!MT.pick;myTouchLabels();if(MT.pick)toast('💧 スポイト: 色を とりたい ところを タップしてね',2.5);};}
+/* 💧 スポイト: 絵から 色を とる（見えている ところは いまの 絵、すけている ところは 元の絵） */
+function myTouchPick(p){const q=myTouchSrc(p),vr=MT.vr,X=Math.floor(q[0]),Y=Math.floor(q[1]);MT.pick=false;myTouchLabels();if(X<vr.x||Y<vr.y||X>=vr.x+vr.w||Y>=vr.y+vr.h)return;
+  const i=((Y-vr.y)*vr.w+(X-vr.x))*4,D=MT.img.data,so=(Y*MT.SW+X)*4;let c=null;if(D[i+3]>=128)c=[D[i],D[i+1],D[i+2]];else if(MT.S[so+3]>0)c=[MT.S[so],MT.S[so+1],MT.S[so+2]];
+  if(!c){toast('そこには 色が ありません',2);return;}MT.col=myTouchHex(c);const ci=$('mtColIn');if(ci)ci.value=MT.col;myTouchLabels();myTouchPaint();toast(`色を とりました <span class="mtDot" style="background:${MT.col}"></span>`,1.8);}
+/* のこさない 線を 上に 見せる */
+function myTouchLines(){const x=MT.lc.getContext('2d');x.clearRect(0,0,MT.vr.w,MT.vr.h);for(const st of MT.list)if(st.k==='l'&&!st.keep)myTouchLinePath(x,st);}
+function myTouchLinePath(x,st,from){const p=st.p,vx=MT.vr.x,vy=MT.vr.y;if(!p||p.length<2)return;x.save();x.strokeStyle=myTouchHex(st.col||[255,45,85]);x.fillStyle=x.strokeStyle;x.lineWidth=Math.max(1.5,st.r*2);x.lineCap='round';x.lineJoin='round';
+  const k=Math.max(0,(from||0)-2);if(p.length-k<4){x.beginPath();x.arc(p[k]-vx,p[k+1]-vy,Math.max(0.75,st.r),0,Math.PI*2);x.fill();}
+  else{x.beginPath();x.moveTo(p[k]-vx,p[k+1]-vy);for(let i=k+2;i+1<p.length;i+=2)x.lineTo(p[i]-vx,p[i+1]-vy);x.stroke();}x.restore();}
 function myTouchSize(){const st=$('mtStage'),w=Math.max(10,st.clientWidth),h=Math.max(10,st.clientHeight);MT.cw=w;MT.ch=h;MT.cv.width=Math.round(w*MT.dpr);MT.cv.height=Math.round(h*MT.dpr);}
 function myTouchFit(){const vr=MT.vr,s=Math.min(MT.cw/vr.w,MT.ch/vr.h)*0.96;MT.fit=s;MT.sc=s;MT.tx=(MT.cw-vr.w*s)/2;MT.ty=(MT.ch-vr.h*s)/2;}
-function myTouchRebuild(){const d=MT.img.data,vr=MT.vr;d.set(MT.base);for(const st of MT.list)myTouchStroke(d,MT.P,MT.C,vr.x,vr.y,vr.w,vr.h,MT.S,MT.SW,MT.SH,st,MT.held);MT.oc.getContext('2d').putImageData(MT.img,0,0);}
+function myTouchRebuild(){const d=MT.img.data,vr=MT.vr;d.set(MT.base);for(const st of MT.list)myTouchStroke(d,MT.P,MT.C,vr.x,vr.y,vr.w,vr.h,MT.S,MT.SW,MT.SH,st,MT.held);MT.oc.getContext('2d').putImageData(MT.img,0,0);myTouchLines();}
 function myTouchPaint(){if(!MT||MT.raf)return;MT.raf=requestAnimationFrame(()=>{if(!MT)return;MT.raf=0;const x=MT.ctx,d=MT.dpr,c=MT.cv;x.setTransform(1,0,0,1,0,0);
   const bg=MT_BGS[MT.bg];x.fillStyle=bg==='checker'?x.createPattern(MT.ck,'repeat'):bg;x.fillRect(0,0,c.width,c.height);
   x.setTransform(d*MT.sc,0,0,d*MT.sc,d*MT.tx,d*MT.ty);x.imageSmoothingEnabled=MT.sc<2.5;x.imageSmoothingQuality='high';
-  if(MT.ghost){x.globalAlpha=0.3;x.drawImage(MT.gc,0,0);x.globalAlpha=1;}x.drawImage(MT.oc,0,0);
+  if(MT.ghost){x.globalAlpha=0.3;x.drawImage(MT.gc,0,0);x.globalAlpha=1;}x.drawImage(MT.oc,0,0);x.globalAlpha=0.85;x.drawImage(MT.lc,0,0);x.globalAlpha=1;
   x.setTransform(d,0,0,d,0,0);x.lineWidth=1.5;x.strokeStyle='rgba(255,215,120,.55)';x.setLineDash([5,4]);x.strokeRect(MT.tx,MT.ty,MT.vr.w*MT.sc,MT.vr.h*MT.sc);x.setLineDash([]);
-  if(MT.cursor&&!MT.bucket){x.beginPath();x.arc(MT.cursor[0],MT.cursor[1],MT_SIZES[MT.size]/2,0,Math.PI*2);x.lineWidth=2;x.strokeStyle=MT.mode==='e'?'#ff6b6b':'#ffe08a';x.stroke();}});}
+  if(MT.cursor&&!MT.bucket&&!MT.pick){x.beginPath();x.arc(MT.cursor[0],MT.cursor[1],(MT.line?MT_LSIZES:MT_SIZES)[MT.size]/2,0,Math.PI*2);x.lineWidth=2;x.strokeStyle=MT.line?MT.col:MT.mode==='e'?'#ff6b6b':'#ffe08a';x.stroke();}});}
 function myTouchPt(e){const r=MT.cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top];}
 function myTouchSrc(p){return[MT.vr.x+(p[0]-MT.tx)/MT.sc,MT.vr.y+(p[1]-MT.ty)/MT.sc];}
 function myTouchTag(){const b=MT.f&&MT.f.box;return b?[(b[0]+b[2])/2,(b[1]+b[3])/2]:null;}
-function myTouchBegin(pts){const r=MT_SIZES[MT.size]/2/MT.sc;MT.cur={m:MT.mode,r:Math.round(r*100)/100,c:myTouchTag(),p:[]};
+function myTouchBegin(pts){if(MT.line){const r=MT_LSIZES[MT.size]/2/MT.sc;MT.cur={k:'l',r:Math.round(Math.max(0.75,r)*100)/100,col:myTouchRgb(MT.col),keep:!!MT.keep,c:myTouchTag(),p:[]};pts.forEach(p=>myTouchAdd(p,true));return;}
+  const r=MT_SIZES[MT.size]/2/MT.sc;MT.cur={m:MT.mode,r:Math.round(r*100)/100,c:myTouchTag(),p:[]};
   MT.P.set(MT.img.data);MT.C.fill(0);pts.forEach(p=>myTouchAdd(p,true));}
 function myTouchAdd(p,force){const st=MT.cur,q=myTouchSrc(p),L=st.p.length,vr=MT.vr;
   if(L&&!force){const dx=q[0]-st.p[L-2],dy=q[1]-st.p[L-1];if(dx*dx+dy*dy<Math.max(0.6,st.r*0.25)**2)return;}
   q[0]=Math.round(q[0]*10)/10;q[1]=Math.round(q[1]*10)/10;st.p.push(q[0],q[1]);
+  if(st.k==='l'){myTouchLinePath(MT.lc.getContext('2d'),st,L);return;}
   const a=L?[st.p[L-2],st.p[L-1]]:q,bb=myTouchSeg(MT.img.data,MT.P,MT.C,vr.x,vr.y,vr.w,vr.h,MT.S,MT.SW,MT.SH,st.m==='e',st.r,a[0],a[1],q[0],q[1]);
   if(bb)MT.oc.getContext('2d').putImageData(MT.img,0,0,bb[0]-vr.x,bb[1]-vr.y,bb[2]-bb[0]+1,bb[3]-bb[1]+1);}
-function myTouchEnd(){if(MT.cur&&MT.cur.p.length){if(MT.held&&MT.cur.m==='r'){const vr=MT.vr;myTouchInpaint(MT.img.data,MT.C,MT.S,vr.x,vr.y,vr.w,vr.h,MT.SW);MT.oc.getContext('2d').putImageData(MT.img,0,0);}
+function myTouchEnd(){if(MT.cur&&MT.cur.k==='l'){if(MT.cur.p.length){MT.list.push(MT.cur);MT.changed=true;MT.cur=null;myTouchRebuild();}MT.cur=null;return;}
+  if(MT.cur&&MT.cur.p.length){if(MT.held&&MT.cur.m==='r'){const vr=MT.vr;myTouchInpaint(MT.img.data,MT.C,MT.S,vr.x,vr.y,vr.w,vr.h,MT.SW);MT.oc.getContext('2d').putImageData(MT.img,0,0);}
     MT.list.push(MT.cur);MT.changed=true;}MT.cur=null;}
 /* 🪣 バケツ */
 function myTouchFill(p){const q=myTouchSrc(p),vr=MT.vr,X=Math.floor(q[0]),Y=Math.floor(q[1]);if(X<vr.x||Y<vr.y||X>=vr.x+vr.w||Y>=vr.y+vr.h)return;
@@ -4579,11 +4625,12 @@ function myTouchFill(p){const q=myTouchSrc(p),vr=MT.vr,X=Math.floor(q[0]),Y=Math
   if(er){if(D[i0*4+3]<30){toast('そこは もう すけています',2);return;}const r0=D[i0*4],g0=D[i0*4+1],b0=D[i0*4+2];ok=i=>D[i*4+3]>=30&&cd(D,i*4,r0,g0,b0)<=tol;}
   else{if(D[i0*4+3]>=230){toast('そこは もう 見えています。すけている ところを タップしてね',2.5);return;}const so0=(Y*SW+X)*4,k0=S[so0+3]>0,r0=S[so0],g0=S[so0+1],b0=S[so0+2];
     ok=i=>{if(D[i*4+3]>=230)return false;const so=((((i/w)|0)+vr.y)*SW+(i%w)+vr.x)*4;if(S[so+3]===0)return!!MT.held;return!k0||cd(S,so,r0,g0,b0)<=tol;};}
+  const W=myTouchWalls(MT.list,vr);if(W){if(W[i0]){toast('そこは ✏️ 線の 上です。線の ない ところを タップしてね',2.5);return;}const ok0=ok;ok=i=>!W[i]&&ok0(i);}
   const seen=new Uint8Array(w*h),Q=new Int32Array(w*h);let qh=0,qt=0,edge=false;Q[qt++]=i0;seen[i0]=1;
   while(qh<qt){const i=Q[qh++],x=i%w,y=(i/w)|0;if(x===0||y===0||x===w-1||y===h-1)edge=true;
     if(x>0&&!seen[i-1]&&ok(i-1)){seen[i-1]=1;Q[qt++]=i-1;}if(x<w-1&&!seen[i+1]&&ok(i+1)){seen[i+1]=1;Q[qt++]=i+1;}
     if(y>0&&!seen[i-w]&&ok(i-w)){seen[i-w]=1;Q[qt++]=i-w;}if(y<h-1&&!seen[i+w]&&ok(i+w)){seen[i+w]=1;Q[qt++]=i+w;}}
-  if(!er&&edge){toast('まわりの 背景まで つながって しまうので とめました。<br><small>すきまを 🖌 で ぬって ふさいでから、もう一度 🪣 を タップしてね</small>',4.5);return;}
+  if(!er&&edge){toast('まわりの 背景まで つながって しまうので とめました。<br><small>すきまを ✏️ 線か 🖌 で ふさいでから、もう一度 🪣 を タップしてね</small>',4.5);return;}
   /* 区間に（元の絵の 座標） */const runs=[];for(let y=0;y<h;y++){let x=0;const r=y*w;while(x<w){if(!seen[r+x]){x++;continue;}const a=x;while(x<w&&seen[r+x])x++;runs.push(y+vr.y,a+vr.x,x-1+vr.x);}}
   const st={m:MT.mode,k:'f',c:myTouchTag(),runs};myTouchStroke(D,MT.P,MT.C,vr.x,vr.y,vr.w,vr.h,S,SW,MT.SH,st,MT.held);MT.oc.getContext('2d').putImageData(MT.img,0,0);
   MT.list.push(st);MT.changed=true;myTouchPaint();toast(`${er?'けしました':'もどしました'}（${qt}点）`,1.4);}
@@ -4595,16 +4642,16 @@ function myTouchMove(e){if(!MT||!MT.ptrs.has(e.pointerId))return;e.preventDefaul
   if(MT.gest&&MT.ptrs.size>=2){const[a,b]=[...MT.ptrs.values()],g=MT.gest,d=Math.hypot(a[0]-b[0],a[1]-b[1])||1,m=[(a[0]+b[0])/2,(a[1]+b[1])/2];
     const s=Math.max(MT.fit*0.5,Math.min(Math.max(16,MT.fit*4),g.sc*d/g.d)),lx=(g.m[0]-g.tx)/g.sc,ly=(g.m[1]-g.ty)/g.sc;MT.sc=s;MT.tx=m[0]-lx*s;MT.ty=m[1]-ly*s;myTouchPaint();return;}
   if(MT.lock)return;MT.cursor=p;
-  if(MT.bucket){if(MT.pend)MT.pend.pts.push(p);myTouchPaint();return;}
+  if(MT.bucket||MT.pick){if(MT.pend)MT.pend.pts.push(p);myTouchPaint();return;}
   if(MT.pend){const pd=MT.pend;pd.pts.push(p);if(Math.hypot(p[0]-pd.p0[0],p[1]-pd.p0[1])>6||performance.now()-pd.t>90){MT.pend=null;myTouchBegin(pd.pts);}myTouchPaint();return;}
   if(MT.cur)myTouchAdd(p);myTouchPaint();}
 function myTouchUp(e){if(!MT||!MT.ptrs.has(e.pointerId))return;const p=myTouchPt(e);MT.ptrs.delete(e.pointerId);
   if(MT.pend&&MT.ptrs.size===0&&e.type==='pointerup'){const pd=MT.pend;MT.pend=null;
-    if(MT.bucket){if(Math.hypot(p[0]-pd.p0[0],p[1]-pd.p0[1])<14)myTouchFill(pd.p0);}else myTouchBegin(pd.pts);}
+    if(MT.pick){if(Math.hypot(p[0]-pd.p0[0],p[1]-pd.p0[1])<14)myTouchPick(pd.p0);}else if(MT.bucket){if(Math.hypot(p[0]-pd.p0[0],p[1]-pd.p0[1])<14)myTouchFill(pd.p0);}else myTouchBegin(pd.pts);}
   if(MT.ptrs.size===0){MT.pend=null;myTouchEnd();MT.gest=null;MT.lock=false;MT.cursor=null;}else if(MT.ptrs.size===1)MT.gest=null;
   myTouchPaint();}
 function myTouchClose(ok){if(!MT)return;const m=MT;if(ok&&m.cur)myTouchEnd();window.removeEventListener('resize',m.onrs);if(m.raf)cancelAnimationFrame(m.raf);
-  const ov=$('mtOv');if(ov)ov.remove();m.oc.width=1;m.gc.width=1;MT=null;
+  const ov=$('mtOv');if(ov)ov.remove();m.oc.width=1;m.gc.width=1;m.lc.width=1;MT=null;
   if(!ok||!m.changed)return;if(m.onDone)m.onDone(m);}
 
 /* ---- ゲームの 絵を そのまま なおす ---- */
@@ -4624,7 +4671,7 @@ async function myRawPixels(file){if(mySlimIs(file)&&!ASSETS[file])await mySlimMa
 var MH=null;
 var myHeldScr=document.createElement('div');myHeldScr.id='scrMyHeld';myHeldScr.className='screen dim hidden';
 myHeldScr.innerHTML=`<div class="card"><div class="cmpHead"><h2 id="mhTitle">絵を なおす</h2><button class="btn sub small" id="mhBack">やめる</button></div>
-<p class="cmpIntro">なおしたい 絵を タップしてください。🖌 で すけた ところを もどし、🧽 で よけいな ところを けします。🪣 は 同じ 色の ところを 一気に。<br><small>元の絵が ないので、ファイルに のこっている 色で もどします。色が のこっていない ところは まわりの 色で うめます。</small></p>
+<p class="cmpIntro">なおしたい 絵を タップしてください。🖌 で すけた ところを もどし、🧽 で よけいな ところを けします。🪣 は 同じ 色の ところを 一気に（✏️ 線で しきると その むこうへは ひろがらない）。<br><small>元の絵が ないので、ファイルに のこっている 色で もどします。色が のこっていない ところは まわりの 色で うめます。</small></p>
 <div id="mhGrid"></div><button class="btn" id="mhSave">保存する（この端末で すぐ 入れかわる）</button></div>`;
 document.body.appendChild(myHeldScr);SCREENS.push('scrMyHeld');
 async function openMyHeld(id){const c=CMAP[id],a=ATLAS.yasuko.costumes[id];if(!c||!a){toast('この 衣装は なおせません',3);return;}const tf=TITLE_FRONT[id]||null;
@@ -4685,13 +4732,17 @@ async function myArtPrep(ids,ver,enc){const out={ids:new Set(),repl:new Map(),up
     if(e){out.repl.set(id,{bytes});out.upd.set(id,e.art?{...e,file:fs.file,title:fs.title,ratio,viewBox:vb,upd:ver}:{...e,file:fs.file,title:fs.title,ratio,viewBox:vb,col:rec.col||e.col,trail:rec.trail||e.trail,upd:ver});}
     else if(MY_ORIG.has(id)){const o=MY_ORIG.get(id);out.add.push({bytes,entry:{id,art:true,file:fs.file,title:fs.title,ratio,viewBox:vb,since:ver}});o.files.forEach(f=>{if(f&&f!==fs.file&&f!==fs.title&&myInChunk(f))out.origFiles.push(f);});}}
   return out;}
-(function(){const st=document.createElement('style');st.id='v014-touch';st.textContent=`#mtOv{position:fixed;inset:0;z-index:39;background:#2b211c;display:flex;flex-direction:column;touch-action:none;overscroll-behavior:contain;-webkit-user-select:none;user-select:none;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+(function(){const st=document.createElement('style');st.id='v015-touch';st.textContent=`#mtOv{position:fixed;inset:0;z-index:39;background:#2b211c;display:flex;flex-direction:column;touch-action:none;overscroll-behavior:contain;-webkit-user-select:none;user-select:none;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 #mtOv .mtTop{display:flex;align-items:center;gap:6px;padding:6px 8px;background:var(--paper)}#mtOv .mtTop b{flex:1;color:var(--wine);font-size:18px}
 #mtOv .btn{width:auto;min-height:40px;font-size:15px;padding:3px 11px;margin:0;letter-spacing:0;border-radius:12px}
 #mtOv .mtHint{font-size:12.5px;color:#6a4a30;padding:0 10px 5px;background:var(--paper);line-height:1.45}
 #mtStage{flex:1;position:relative;overflow:hidden;min-height:120px}#mtCv{position:absolute;left:0;top:0;width:100%;height:100%;touch-action:none;display:block}
 #mtOv .mtBar{display:flex;flex-wrap:wrap;gap:5px;padding:5px 6px;background:var(--paper);justify-content:center}
 #mtOv .btn.mtOn{background:linear-gradient(#c45a72,#8e2f45);color:#fff}
+#mtOv .mtDot{display:inline-block;width:16px;height:16px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #6a4a30;vertical-align:-3px}
+#mtOv .mtSw{width:36px;height:36px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px #6a4a30;padding:0;margin:0}
+#mtOv .mtPick{position:relative;display:inline-flex;align-items:center}#mtOv .mtPick input{position:absolute;inset:0;opacity:0;width:100%;height:100%}
+#toast .mtDot{display:inline-block;width:16px;height:16px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #6a4a30;vertical-align:-3px}
 #mcFigs .tch{color:#2a7de1;font-weight:bold}
 #scrMyHeld{z-index:6}#scrMyHeld>.card{width:min(100%,760px)}#mhGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0}
 .mhTile{display:flex;flex-direction:column;align-items:center;gap:2px;border:2px solid #ead29a;border-radius:10px;background:#2f7d3a;padding:4px;font:inherit;color:#fff;font-size:13px;font-weight:bold}
@@ -4724,7 +4775,7 @@ function mySlimMake(f){let p=MY_SLIM_P.get(f);if(p)return p;p=(async()=>{const i
       b=await new Promise(res=>o.toBlob(res,'image/png'));o.width=1;if(!b)return;MyThDB.put(key,b);}
     if(!ASSETS[f])ASSETS[f]=URL.createObjectURL(b);})();MY_SLIM_P.set(f,p);return p;}
 
-/* ============ v0.14 つなぎ: おばあちゃん モード・並べかえ画面・とりこみ画面の 番号 ============
+/* ============ v0.14 つなぎ: 管理者モード（ふたつめの ひみつの 解放中だけ 管理用の ボタン）・並べかえ画面・とりこみ画面の 番号 ============
    - 衣装の とりこみ・並べかえ・第2のひみつの 設定・なまえ・絵の なおし は「ふたつめの ひみつ」を 解放した ときだけ 出す
      （遊ぶ 人は ゲームの 運用を 意識しない）。
    - せっていの「最初から やり直す」: 進みぐあい・第1のひみつ（全衣装）・第2のひみつ（素体ほか）を かならず もどす（音や 速さなどの せっていは のこす）。 */
@@ -4762,6 +4813,43 @@ function myBatchNoHtml(g,gi){if(g.status==='done'&&g.savedId&&CMAP[g.savedId])re
   return`${gi+1}. ${myEsc0(g.name)} <small class="mbNo">（くわえると ${myOrdNewNo(k)}番）</small>`;}
 (function(){const st=document.createElement('style');st.id='v014-glue';st.textContent=`#mcNoLine{font-size:13.5px;margin:2px 0 4px;color:var(--ink);text-align:left}#mcBatch .mbNo{font-size:11.5px;color:#7a5a40;font-weight:normal}
 #moPow{margin:4px 0}#moSlim{margin:2px 0 6px}.slimNote{display:block;font-size:12px;color:#7a5a40;line-height:1.4;text-align:left}`;document.head.appendChild(st);})();
+
+
+/* ============ v0.15 ふたつめの ひみつは タイトルを 10秒 長押し・おしらせは 操作を じゃましない ============
+   - ひとつめの ひみつ（タイトルの 札を 10回 タップ）と まちがえないように、ふたつめは タイトルの 札（「やっこの冒険」）を 10秒 おしつづける。
+     v0.14 までの「20回 タップ」では 解放しない。ひとつめが まだなら いっしょに 解放する（20回 タップの ときと 同じ）。
+     指が 30px 以上 うごく・2本目の 指・とちゅうで はなす と やめる。0.6秒 以上 おした あとの タップは 10回の 数に 入れない。
+   - おしらせ（toast）は 指を とおす（下の ボタンが そのまま おせる）。タイトル画面では タイトルの 札の すぐ下に 出して、下の ボタンに かさねない。
+   - CSS は 実行時に 足す（window.__ASSETS より 前の HTML は 変えない）。 */
+var MY_LP_MS=10000,myLp=null,myLpLong=false;
+function mySecret2Unlock(){
+  if(save.baseNUnlocked){toast('🌸 ふたつめの ひみつは もう 解放ずみだよ',3);return;}
+  if(!save.allCos)save.allCos=true;
+  save.baseNUnlocked=true;if(MOVED_BASE_IDS.includes(save.pendingBaseArt)){save.baseArt=save.pendingBaseArt;delete save.pendingBaseArt;}
+  titleTaps=[];secretStage=0;syncOwned();writeSave();sfx('star');
+  toast(`🌸 ふたつめの ひみつ！<br>${COSTUMES.filter(c=>c.secret2).length}着の衣装と 素体（ハードモード／絵 8しゅるい）が つかえるよ`,6.2);
+  try{drawTitleChar();}catch(e){}}
+function myLpEnd(){if(myLp){clearTimeout(myLp.t);myLp=null;}}
+function myToastPlace(){const t=$('toast');if(!t)return;
+  if(!$('scrTitle').classList.contains('hidden')){const c=$('titleCard').getBoundingClientRect();t.style.setProperty('--myToastTop',Math.round(Math.max(8,c.bottom+8))+'px');t.classList.add('myTop');}
+  else t.classList.remove('myTop');}
+function toast(html,sec){myToastPlace();toast0(html,sec);}
+(function(){
+  const st=document.createElement('style');
+  st.textContent='#toast{pointer-events:none!important}#toast.myTop{bottom:auto;top:var(--myToastTop,96px)}'+
+    '#titleCard{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}';
+  document.head.appendChild(st);
+  const tc=$('titleCard');if(!tc)return;
+  tc.addEventListener('pointerdown',e=>{if($('scrTitle').classList.contains('hidden'))return;
+    if(myLp&&myLp.id!==e.pointerId){myLpEnd();return;}/* 2本目の 指 → やめる */
+    myLpEnd();myLpLong=false;const s={id:e.pointerId,x:e.clientX,y:e.clientY,t0:performance.now(),t:0};
+    s.t=setTimeout(()=>{if(myLp!==s)return;myLp=null;myLpLong=true;if(!$('scrTitle').classList.contains('hidden'))mySecret2Unlock();},MY_LP_MS);myLp=s;});
+  tc.addEventListener('pointermove',e=>{if(myLp&&e.pointerId===myLp.id&&Math.hypot(e.clientX-myLp.x,e.clientY-myLp.y)>30)myLpEnd();});
+  ['pointerup','pointercancel'].forEach(ev=>tc.addEventListener(ev,e=>{if(myLp&&e.pointerId===myLp.id){if(performance.now()-myLp.t0>600)myLpLong=true;myLpEnd();}}));
+  /* 長く おした あとの click は 10回 タップに 数えない（同じ 要素の 捕捉段階で とめる） */
+  tc.addEventListener('click',e=>{if(myLpLong){myLpLong=false;e.stopImmediatePropagation();}},true);
+  tc.addEventListener('contextmenu',e=>e.preventDefault());
+})();
 
 async function boot(){
   registerBuiltinMy();await myCostumesInit();myLayoutSync();applyCostumeLayout();loadSave();resize();$('titleVer').textContent=VERSION;$('verTag').textContent=`やっこの冒険 ${VERSION}`;
