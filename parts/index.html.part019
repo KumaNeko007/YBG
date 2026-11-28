@@ -3,7 +3,7 @@ hE3wlMfQcEmgZ0vONlVywqej947jH+jG/l2/6NP4gP8t/+rusSnCWxg9drxJgRFiz7sHnP9ebaFRAtDE
 
 <script>
 'use strict';
-const VERSION='v0.11', VERSION_NAME='とりこみ画面の 見やすさ改善版';
+const VERSION='v0.13', VERSION_NAME='衣装の なまえ・さしかえ版';
 /* Runtime CSS keeps earlier embedded asset chunks byte-identical to v0.5. */
 const wardLayoutV08=document.createElement('style');wardLayoutV08.id='v08-ward-layout';wardLayoutV08.textContent=`
 @media (orientation:portrait) {
@@ -233,7 +233,7 @@ const BUILD_INFO=/*__BUILD_INFO__*/{"v":1,"partBytes":16777216,"chunkStart":5735
 const MY_NUMBERS={};
 /* v0.10: 衣装の 並び（order）・第2のひみつ（secret2）・けした衣装（deleted）・番号（numbers）の 上書き。iPhone の「実装」が 書きこむ */
 const LAYOUT_OVERRIDE=/*__LAYOUT__*/null/*__LAYOUT_END__*/;
-const ORDERED_COSTUMES=()=>[...myOrderIds().map(id=>CMAP[id]),...(secret2Open()?[BARE]:[])].filter(c=>c&&cosOpen(c));
+const ORDERED_COSTUMES=()=>myWithBare(myOrderIds().map(id=>CMAP[id])).filter(c=>c&&cosOpen(c));
 const condText=c=>c===BARE||c.special||c.secret2?'':c.unlock===0?'さいしょから':c.unlock!=null?`ステージ${c.unlock}クリア`:`${c.pts}ポイント`;
 const MOVED_BASE_IDS=['ynew5_satin','ynew5_braid','ynew5_long'];
 const BASE_NAME={B:'シンプル',A:'リボン',W:'水彩',N:'淡彩',P:'ピンク',ynew5_satin:'白絹のスケート',ynew5_braid:'桜色の三つ編み',ynew5_long:'桜の長三つ編み'};
@@ -1487,7 +1487,7 @@ async function selectWard(id){if(!ORDERED_COSTUMES().some(c=>c.id===id))return;c
   const ptsInline=`<span class="wardPtsInline">${c.secret2?'第2のひみつ・必要ptなし':c.pts!=null?'必要ごほうび '+c.pts+'pt':'必要ごほうび 0pt'}</span>`;
   $('wardInfo').innerHTML=shut?`<div class="wardSummary"><b>🔒 まだ 着られない 衣装</b>${ptsInline}</div><div class="wq">入手：${q}${c.pts!=null?'（ステージ10クリア後）':''}</div>`
     :`<div class="wardSummary"><b>${c.name.replace('\n','')}${c===BARE?'（'+BASE_NAME[save.baseArt]+'）':''}</b>${ptsInline}</div>${c.star?`<span class="stars">${starStr(c.star)}</span>`:''}<div class="wa">${c.ab}${!c.special&&c!==BARE?'<br><span class="wk">'+atkText(c)+'</span>':''}${c.special?'<br><small>女神様の姿で あそべます</small>':''}${c===BARE?'<br><small>（絵は せってい で えらべます）</small>':''}</div>`;
-  if(CMAP[id]&&CMAP[id].mine)myWardExtras(id);
+  if(CMAP[id])myWardExtras(id);
   $('btnWardOk').disabled=lock;$('btnWardOk').textContent=shut?'まだ 着られません':c.special&&!c.secret2?'へんしん専用です':c===BARE?'これに きめる（ハード）':'これに きめる';
   $('wardInfo').insertAdjacentHTML('beforeend','<div id="wardLoad" style="font-size:14px;color:#8a6a4a">よみこみ中…</div>');
   await Promise.all([loadImg(yInfo(id).file),...(wardFrontFile(id)?[loadImg(wardFrontFile(id))]:[])]);if(seq!==wardSequence)return;const wl=$('wardLoad');if(wl)wl.remove();drawWard(0);}
@@ -2358,9 +2358,15 @@ window.addEventListener('orientationchange',()=>setTimeout(resize,300));
    - 純粋な配列処理だけで書く（Web Worker でも メインスレッドでも node でも動く）。
    公開API: CostumeCutEngine() → {detect, extract, features, assign, ...}
    画像は {w,h,data:Uint8ClampedArray(RGBA)} で受け渡す。 */
+/* やっこの冒険 v0.9 — 衣装とりこみエンジン（ゲーム内で動く切り抜き処理）
+   tools/cut_original.py（オフライン版）の手順を ブラウザ用に移植・自動化したもの。
+   - 生成による描き直しはしない。原画の画素をそのまま使い、背景だけを透明にする。
+   - 純粋な配列処理だけで書く（Web Worker でも メインスレッドでも node でも動く）。
+   公開API: CostumeCutEngine() → {detect, extract, features, assign, ...}
+   画像は {w,h,data:Uint8ClampedArray(RGBA)} で受け渡す。 */
 function CostumeCutEngine(){
 'use strict';
-const ENGINE_VERSION='cut-v010';
+const ENGINE_VERSION='cut-v013';
 /* ---------------- 基本の画像演算 ---------------- */
 function refl(i,n){while(i<0||i>=n){if(i<0)i=-i-1;if(i>=n)i=2*n-i-1;}return i;}
 function gaussian(src,w,h,sigma){
@@ -2726,16 +2732,22 @@ const OPP=[0,7,6,5,4,3,2,1];
 const TURN_STAT=[[[0.884,0.95,0.874],[0.167,0.067,0.13]],[[0.761,0.9,0.391],[0.194,0.106,0.227]],[[0.533,0.755,0.139],[0.246,0.158,0.172]],[[0.255,0.471,0.321],[0.264,0.296,0.25]],[[0.145,0.254,0.891],[0.25,0.295,0.183]]];
 function normFeats(F){const mx=k=>Math.max(1e-6,...F.map(f=>f[k])),eyeM=Math.max(0.012,mx('eye')),faceM=Math.max(0.05,mx('face'));
   const syms=F.map(f=>f.sym),sMin=Math.min(...syms),sMax=Math.max(...syms),rel=F.length>=5&&sMax-sMin>0.2;
-  return F.map(f=>({eyeN:Math.min(1,f.eye/eyeM),faceN:Math.min(1,f.face/faceM),symN:rel?(f.sym-sMin)/(sMax-sMin):Math.min(1,Math.max(0,(f.sym-0.3)/0.52)),
+  const aM=Math.max(0.05,...F.map(f=>f.aspect||0)),aRel=F.length>=4;
+  return F.map(f=>({eyeN:Math.min(1,f.eye/eyeM),faceN:Math.min(1,f.face/faceM),symN:rel?(f.sym-sMin)/(sMax-sMin):Math.min(1,Math.max(0,(f.sym-0.3)/0.52)),aspN:aRel&&f.aspect?f.aspect/aM:-1,
     pr:1/(1+Math.exp(-(10*f.off+6*f.eoff-34*f.boff)))}));}
-function orientationScores(F,o){o=o||{};const N=normFeats(F),ws=o.wSide==null?1.2:o.wSide,wt=o.wTurn==null?1:o.wTurn;
+/* v0.13: 向きごとの 横幅（シート内の最大で わったもの）の 平均と ばらつき（同じ 110 シートで 計測） */
+const ASP_STAT=[[0.972,0.08],[0.877,0.08],[0.656,0.095],[0.85,0.08],[0.968,0.08]];
+function orientationScores(F,o){o=o||{};const N=normFeats(F),ws=o.wSide==null?1.2:o.wSide,wt=o.wTurn==null?1:o.wTurn,wa=o.wAsp==null?0:o.wAsp;
   return N.map(q=>[0,1,2,3,4,5,6,7].map(d=>{const t=Math.min(d,8-d),st=TURN_STAT[t],x=[q.eyeN,q.faceN,q.symN];let c=0;
     for(let k=0;k<3;k++){const z=(x[k]-st[0][k])/Math.max(0.12,st[1][k]);c+=0.5*z*z*wt;}
+    /* v0.13: 横幅（シートの中で いちばん横に広い人を1）。真横は 腕が かくれて 細い → 斜め後ろとの 取りちがえを へらす */
+    if(q.aspN>=0&&wa>0){const z=(q.aspN-ASP_STAT[t][0])/ASP_STAT[t][1];c+=0.5*Math.min(z*z,16)*wa;}
     if(t>=1&&t<=3){const p=Math.min(0.985,Math.max(0.015,q.pr));c+=ws*(d<=3?-Math.log(p):-Math.log(1-p));}
     return c;}));}
 /* 8方向への わりあて（分枝限定法）。方向は 空きにもできる（あとで 反対向きの反転で うめる）
    パラメータは 原画コーパス 110 シートで 調整（tools/v09/README と qa/v09 を参照） */
-const ASSIGN_DEFAULT={empty:[15,4.8,2.2,1.8,10.8],wSide:1.47,wPair:5.73,prior:1.2,unused:0.8,wTurn:0.48};
+/* v0.13: 横幅の手がかり wAsp を足して 再調整（valid8 763→775 / 人物ごとの正解 699→714 / 斜め後ろに 横向き 6→2） */
+const ASSIGN_DEFAULT={empty:[15,4.8,2.2,1.8,10.8],wSide:1.01,wPair:5.17,prior:1.2,unused:0.68,wTurn:0.37,wAsp:0.3};
 /* よくある並び: 読む順に 正面→右斜め前→右横→右斜め後→背面→左斜め後→左横→左斜め前（時計回り）/ その逆回り */
 const LAYOUTS=[[0,1,2,3,4,5,6,7,-1,-1,-1,-1],[0,7,6,5,4,3,2,1,-1,-1,-1,-1]];
 function assign(F,opt){opt=Object.assign({},ASSIGN_DEFAULT,opt||{});const N=F.length,U=orientationScores(F,opt),MI=[];for(let i=0;i<N;i++){MI.push([]);for(let j=0;j<N;j++)MI[i].push(i===j?1:mirrorIoU(F[i],F[j]));}
@@ -2899,7 +2911,7 @@ function unregisterMyCostume(id,keepOrder){const u=myUrls.get(id);if(u){u.slice(
   const i=MY_COSTUMES.findIndex(x=>x.id===id);if(i>=0)MY_COSTUMES.splice(i,1);if(!keepOrder)MY_ORDER.delete(id);}
 async function myCostumesInit(){/* 起動時: セーブを 読む前に 登録（えらんでいた自作衣装を 着たまま はじめられる） */
   try{const recs=await Promise.race([MyStore.all(),new Promise(r=>setTimeout(()=>r(null),6000))]);
-    if(!recs)return;recs.filter(r=>!(r&&CMAP[r.id]&&CMAP[r.id].builtin)).sort((a,b)=>(a.order||a.created||0)-(b.order||b.created||0)).forEach(r=>{try{registerMyCostume(r);}catch(e){console.warn(e);}});}catch(e){console.warn('my costumes',e);}}
+    if(!recs)return;recs.filter(Boolean).sort((a,b)=>(a.order||a.created||0)-(b.order||b.created||0)).forEach(r=>{try{if(myIsTarget(r.id)){if((r.rev||1)>myCurRev(r.id))myArtOverride(r);return;}registerMyCostume(r);}catch(e){console.warn(e);}});}catch(e){console.warn('my costumes',e);}}
 
 /* ---- 画面（DOM は ここで つくる。HTML本体と アセット部分は 変えない） ---- */
 const myStyle=document.createElement('style');myStyle.id='v09-my-costume';myStyle.textContent=`
@@ -2959,12 +2971,13 @@ const myScreen=document.createElement('div');myScreen.id='scrMyCos';myScreen.cla
  </div>
  <div id="mcWork" class="hidden">
   <label class="mcName">名前 <input id="mcName" maxlength="20" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"></label>
+  <div id="mcEditRow" class="hidden"><button class="btn sub" id="mcRepick">絵を えらびなおす（さしかえ）</button></div>
   <div id="mcSrc"></div>
   <div id="mcInfo"></div>
   <div class="mcSec">8つの向き <small>（向きを タップ → 下の絵を タップで いれかえ）</small></div>
   <div id="mcCompass"></div>
   <div id="mcTools"></div>
-  <div class="mcSec">見つけた絵</div>
+  <div class="mcSec">見つけた絵 <small>（向きを えらばずに タップすると 切りぬきを なおせます）</small></div>
   <div id="mcFigs"></div>
   <div class="mcSec">タイトル・衣装えらび・マニュアルの絵</div>
   <div id="mcTitleRow"><canvas id="mcTitleCv" width="10" height="10"></canvas><div id="mcTitleBtns"></div></div>
@@ -3034,7 +3047,7 @@ async function myProcessAll(keepFrames,restore){const S=MI.sources,n=S.length;if
     else await myAutoAssign();
     myBusy(false);myShowWork();}
   catch(e){console.error(e);myBusy(false);toast('絵を しらべられませんでした<br><small>'+String(e&&e.message||e).slice(0,80)+'</small>',6);}}
-function myCollectFigs(){const figs=[];let portrait=-1;
+function myCollectFigs0(){const figs=[];let portrait=-1;
   MI.sources.forEach((s,si)=>{if(!s.res)return;(s.res.figs||[]).forEach((f,i)=>{if(!f)return;figs.push({...f,src:si,idx:i,isPortrait:s.role==='portrait'});if(s.role==='portrait'&&portrait<0)portrait=figs.length-1;});
     if(s.res.portrait&&s.role!=='portrait'){figs.push({...s.res.portrait,src:si,idx:'p',isPortrait:true,inSheet:true});if(portrait<0)portrait=figs.length-1;}});
   MI.figs=figs;MI.portrait=portrait;
@@ -3080,7 +3093,7 @@ function myTitleCanvas(){const useP=myUsePortrait(),fr=MI.frames[0],f=useP?MI.fi
   const src=myFigCanvas(f,mir),k=Math.min(1,MY_TITLE_MAX/Math.max(f.w,f.h)),w=Math.max(1,Math.round(f.w*k)),h=Math.max(1,Math.round(f.h*k)),pad=14,c=document.createElement('canvas');
   c.width=w+pad*2;c.height=h+pad*2;const x=c.getContext('2d');x.imageSmoothingQuality='high';if(k===1)x.drawImage(src,pad,pad);else x.drawImage(src,pad,pad,w,h);return c;}
 /* ---- 確認画面 ---- */
-function myShowWork(){$('mcIntro').classList.add('hidden');$('mcWork').classList.remove('hidden');
+function myShowWork(){setTimeout(()=>myDupReview(),0);if($('mcEditRow'))$('mcEditRow').classList.toggle('hidden',!(MI&&MI.editId));$('mcIntro').classList.add('hidden');$('mcWork').classList.remove('hidden');
   if(!$('mcName').value)$('mcName').value=MI.name||myDefaultName();
   $('mcBg').value=MI.opts.bgMode;$('mcGridR').value=String(MI.opts.grid?MI.opts.grid.rows:0);$('mcGridC').value=String(MI.opts.grid?MI.opts.grid.cols:0);
   $('mcProtect').checked=!!MI.opts.protectWhite;$('mcGround').checked=MI.opts.ground!==false;$('mcSheer').checked=MI.opts.sheer!==false;
@@ -3114,20 +3127,20 @@ function myRenderAll(){if(!MI||!MI.frames)return;const plan=myPlan(),comp=$('mcC
   const tl=$('mcTools');tl.innerHTML='';
   if(MI.sel>=0){const d=MI.sel,o=MY_OPP[d];tl.innerHTML=`<div style="width:100%;font-size:14px;color:#6a4a30">「${MY_DIR_NAME[d]}」に つかう絵を 下から えらべます</div>`;
     const add=(t,f,dis)=>{const b=document.createElement('button');b.className='btn sub';b.textContent=t;b.disabled=!!dis;b.onclick=f;tl.appendChild(b);};
-    add('↔ 左右はんてん',()=>{MI.frames[d]={...MI.frames[d],mirror:!MI.frames[d].mirror,how:'user'};myRenderAll();});
+    add('✏️ この絵の 切りぬきを なおす',()=>myTouchOpen(MI.frames[d].fig));add('↔ 左右はんてん',()=>{MI.frames[d]={...MI.frames[d],mirror:!MI.frames[d].mirror,how:'user'};myRenderAll();});
     add(`${MY_DIR_NAME[o]}を はんてんして つかう`,()=>{MI.frames[d]={fig:MI.frames[o].fig,mirror:!MI.frames[o].mirror,how:'mirror'};myRenderAll();},o===d);}
   /* 見つけた絵 */
   const fg=$('mcFigs');fg.innerHTML='';const used=new Set(MI.frames.map(f=>f.fig));
   MI.figs.forEach((f,i)=>{const b=document.createElement('button');b.className=used.has(i)?'used':'';const c=document.createElement('canvas'),k=Math.min(1,200/f.h);c.width=Math.max(1,Math.round(f.w*k));c.height=Math.max(1,Math.round(f.h*k));
     const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(myFigCanvas(f,false),0,0,c.width,c.height);b.appendChild(c);
-    const t=document.createElement('div');t.textContent=(f.isPortrait?'立ち絵 ':'')+(i+1);b.appendChild(t);
-    b.onclick=()=>{if(MI.sel<0){toast('先に 上の 向きを タップしてね',2.5);return;}MI.frames[MI.sel]={fig:i,mirror:false,how:'user'};myRenderAll();};fg.appendChild(b);});
+    const t=document.createElement('div');t.innerHTML=(f.isPortrait?'立ち絵 ':'')+(i+1)+(f.touched?' <span class="tch">✏️</span>':'');b.appendChild(t);
+    b.onclick=()=>{if(MI.sel<0){myTouchOpen(i);return;}MI.frames[MI.sel]={fig:i,mirror:false,how:'user'};myRenderAll();};fg.appendChild(b);});
   /* タイトル用 */
   const tc=myTitleCanvas(),tv=$('mcTitleCv'),k=Math.min(1,300/tc.height);tv.width=Math.max(1,Math.round(tc.width*k));tv.height=Math.max(1,Math.round(tc.height*k));const tx=tv.getContext('2d');tx.imageSmoothingQuality='high';tx.drawImage(tc,0,0,tv.width,tv.height);
   const usingP=myUsePortrait(),pf=usingP?MI.figs[MI.portrait]:MI.figs[MI.frames[0].fig];
   $('mcTitleBtns').innerHTML=`<div>${usingP?'正面の立ち絵':'8方向図の正面'}（原寸 ${pf.w}×${pf.h}）</div>`;
   const tb=(t,f)=>{const b=document.createElement('button');b.className='btn sub';b.textContent=t;b.onclick=f;$('mcTitleBtns').appendChild(b);};
-  tb(MI.portrait>=0?'正面の立ち絵を えらびなおす':'高画質の 正面立ち絵を えらぶ',()=>{myFileP.value='';myFileP.click();});
+  tb('✏️ 切りぬきを なおす',()=>myTouchOpen(usingP?MI.portrait:MI.frames[0].fig));tb(MI.portrait>=0?'正面の立ち絵を えらびなおす':'高画質の 正面立ち絵を えらぶ',()=>{myFileP.value='';myFileP.click();});
   if(MI.portrait>=0)tb(usingP?'8方向図の正面を つかう':'正面の立ち絵を つかう',()=>{MI.titleFrom=usingP?'sheet':'portrait';myRenderAll();});}
 let myAnimFrames=[],myAnimT=0;
 function myStartAnim(){myStopAnim();let d=0,last=0;const step=t=>{if(!MI||$('scrMyCos').classList.contains('hidden'))return;myAnimT=requestAnimationFrame(step);if(t-last<420)return;last=t;
@@ -3152,18 +3165,18 @@ const myV09SaveUnused=async()=>{if(!MI||!MI.frames)return;const name=($('mcName'
     const rec={id,rev:MI.editId?MI.rev:1,ver:1,engine:MY_ENG.ENGINE_VERSION,name,created:MI.created||now,updated:now,order:MI.order||now,ratio:plan.ratio,viewBox:vb,col,trail,
       sheet:{type:'image/png',buf:sheet},title:{type:'image/png',buf:tbuf},titleFrom:myUsePortrait()?'portrait':'sheet',figCount:MI.figs.length,
       frames:MI.frames.map(f=>({fig:f.fig,mirror:!!f.mirror,how:f.how})),opts:MI.opts,
-      sources:MI.sources.filter(s=>s.bytes).map(s=>({name:s.name,type:s.type,role:s.role,buf:s.bytes,w:s.img?s.img.ow:0,h:s.img?s.img.oh:0}))};
+      sources:MI.sources.filter(s=>s.bytes).map(s=>({name:s.name,type:s.type,role:s.role,buf:s.bytes,touch:s.touch||null,w:s.img?s.img.ow:0,h:s.img?s.img.oh:0}))};
     const stored=await MyStore.put(rec);registerMyCostume(rec);myBusy(false);
-    toast(`新しい衣装『${name.replace(/</g,'&lt;')}』を くわえました！`+(stored?'':'<br><small>この端末では 保存できないため、とじると きえます</small>'),stored?3.5:7);
+    toast((MI&&MI.editId?`『${name.replace(/</g,'&lt;')}』を なおしました！`:`新しい衣装『${name.replace(/</g,'&lt;')}』を くわえました！`)+(stored?'':'<br><small>この端末では 保存できないため、とじると きえます</small>'),stored?3.5:7);
     myBackToWard(id);}
   catch(e){console.error(e);myBusy(false);toast('衣装を 保存できませんでした<br><small>'+String(e&&e.message||e).slice(0,80)+'</small>',6);}};
 /* ---- なおす（保存した原画から もう一度） ---- */
 async function myLoadForEdit(id){const rec=await MyStore.get(id);if(!rec||!rec.sources||!rec.sources.length){toast('もとの絵が 見つかりませんでした',4);return;}
   MI.editId=id;MI.rev=(rec.rev||1)+1;MI.created=rec.created;MI.order=rec.order;MI.name=rec.name;$('mcName').value=rec.name;MI.opts={...MI.opts,...(rec.opts||{})};MI.titleFrom=rec.titleFrom||'sheet';
-  MI.sources=rec.sources.map(s=>({name:s.name,type:s.type,role:s.role||'sheet',bytes:s.buf,blob:new Blob([s.buf],{type:s.type||'image/png'}),img:null,res:null}));
+  MI.sources=rec.sources.map(s=>({name:s.name,type:s.type,role:s.role||'sheet',bytes:s.buf,blob:new Blob([s.buf],{type:s.type||'image/png'}),img:null,res:null,touch:s.touch||null}));
   MI.restoreCount=rec.figCount;await myProcessAll(false,rec.frames);}
 /* ---- 衣装えらびの画面に「なおす」「けす」 ---- */
-function myWardExtras(id){const c=CMAP[id];if(!c||!c.mine)return;if(c.builtin){const sm=$('wardInfo').querySelector('.wardSummary'),d=document.createElement('div');d.className='myWardBtns';d.innerHTML=`<span class="wardPtsInline">No.${viewerArtNumber(c.id)} 実装ずみ</span>`;if(sm)sm.after(d);else $('wardInfo').prepend(d);return;}const sum=$('wardInfo').querySelector('.wardSummary');
+function myWardExtras0(id){const c=CMAP[id];if(!c||!c.mine)return;if(c.builtin){const sm=$('wardInfo').querySelector('.wardSummary'),d=document.createElement('div');d.className='myWardBtns';d.innerHTML=`<span class="wardPtsInline">No.${viewerArtNumber(c.id)} 実装ずみ</span>`;if(sm)sm.after(d);else $('wardInfo').prepend(d);return;}const sum=$('wardInfo').querySelector('.wardSummary');
   const box=document.createElement('div');box.className='myWardBtns';box.innerHTML='<button class="btn sub small" id="myWardEdit">なおす・名前</button><button class="btn warn small" id="myWardDel">けす</button>';
   if(sum)sum.after(box);else $('wardInfo').prepend(box);
   $('myWardEdit').onclick=()=>openMyImport({from:wardFrom,edit:id});
@@ -3219,7 +3232,7 @@ function myBIText(i){return myJsonScript({v:i.v,partBytes:i.partBytes,chunkStart
 function myNextVersion(v){const m=/^v(\d+(?:\.\d+)*)$/.exec(String(v||''));if(!m)return'v0.9.1';const p=m[1].split('.').map(Number);if(p.length<3)p.push(1);else p[p.length-1]++;return'v'+p.join('.');}
 /* 実装ずみの衣装（この版に 組みこまれている）を 登録 */
 function registerBuiltinMy(){const built=Object.keys(ASSETS).length>0;
-  (Array.isArray(BUILTIN_MY)?BUILTIN_MY:[]).forEach(e=>{try{if(!e||!e.id||!e.file||!e.title)return;if(built&&(!ASSETS[e.file]||!ASSETS[e.title]))return;
+  (Array.isArray(BUILTIN_MY)?BUILTIN_MY:[]).forEach(e=>{try{if(!e||!e.id||!e.file||!e.title)return;if(built&&(!ASSETS[e.file]||!ASSETS[e.title]))return;if(e.art){myBuiltArt(e);return;}
     ATLAS.yasuko.costumes[e.id]={file:e.file,cw:391,ch:415,cols:4,n:8,foot:[196,408],mine:true,builtin:true};
     if(e.ratio>1)HIRES_YASUKO[e.file]=e.ratio;if(Array.isArray(e.viewBox)&&e.viewBox.length===4)Y_VIEW_BOX[e.file]=e.viewBox;
     TITLE_FRONT[e.id]=e.title;WARD_FRONT_TITLE_IDS.add(e.id);MY_NUMBERS[e.id]=e.no;
@@ -3295,14 +3308,14 @@ async function myRenderImplement(){const list=$('miList');list.innerHTML='';cons
   const add=(c,isDone)=>{const lb=document.createElement('label');lb.className=isDone?'done':'';const cb=document.createElement('input');cb.type='checkbox';cb.checked=!isDone;cb.disabled=isDone;cb.dataset.id=c.id;cb.onchange=myRenumber;
     const cv=document.createElement('canvas');cv.width=104;cv.height=112;const f=yFrame(c.id,0);loadImg(f.file).then(()=>{const x=cv.getContext('2d');x.imageSmoothingQuality='high';drawYasukoDetail(x,f,0,0,104,112);});
     const nm=document.createElement('span');nm.textContent=c.name;const n=document.createElement('span');n.className='no';n.textContent=isDone?`No.${viewerArtNumber(c.id)} 実装ずみ`:'';lb.append(cb,cv,nm,n);list.appendChild(lb);};
-  done.forEach(c=>add(c,true));local.forEach(c=>add(c,false));myRenumber();
+  done.forEach(c=>add(c,true));local.forEach(c=>add(c,false));myImplArtRows();myRenumber();
   myImplNote();
-  $('miMake').disabled=!can||(!local.length&&!myLayoutChanged());myRenderGhPanel();
+  $('miMake').disabled=!can||(!local.length&&!MY_ART.size&&!myLayoutChanged());myRenderGhPanel();
   /* 実装ずみの 取り込みデータ（この端末の 保存）を 整理 */
-  const recs=await MyStore.all(),stale=recs.filter(r=>r&&CMAP[r.id]&&CMAP[r.id].builtin);
+  const recs=await MyStore.all(),stale=recs.filter(r=>r&&myIsTarget(r.id)&&(r.rev||1)<=myCurRev(r.id));
   $('miTidy').innerHTML=stale.length?`<p>この端末に、実装ずみ衣装の 取り込みデータが ${stale.length}件 のこっています（ゲームでは つかっていません）。</p><button class="btn sub miSmall" id="miTidyBtn">取り込みデータを 整理する</button>`:'';
   if(stale.length)$('miTidyBtn').onclick=async()=>{const ok=await myAsk(`実装ずみの ${stale.length}件の 取り込みデータを この端末から けしますか？<br><small>ゲームの 衣装は きえません</small>`,'けす','やめる');if(!ok)return;for(const r of stale)await MyStore.del(r.id);toast('整理しました',2.5);myRenderImplement();};}
-function myRenumber(){let no=myNextNumber();$('miList').querySelectorAll('label:not(.done)').forEach(lb=>{const cb=lb.querySelector('input');lb.querySelector('.no').textContent=cb.checked?`No.${no++}`:'くみこまない';});}
+function myRenumber(){let no=myNextNumber();$('miList').querySelectorAll('label:not(.done):not(.art)').forEach(lb=>{const cb=lb.querySelector('input');lb.querySelector('.no').textContent=cb.checked?`No.${no++}`:'くみこまない';});}
 $('miBack').onclick=()=>{showOnly(null);openMyImport({from:myImplFrom});};
 $('miVer').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur();});
 $('miMake').onclick=async()=>{const ids=[...$('miList').querySelectorAll('label:not(.done) input:checked')].map(i=>i.dataset.id);if(!ids.length&&!myLayoutChanged()){toast('組みこむ 衣装を えらんでね',2.5);return;}
@@ -3347,31 +3360,31 @@ function myBuiltDeleted(){const L=myLayoutBuilt();return new Set(L&&Array.isArra
 function myDeletedIds(){const L=myLayout(),s=myBuiltDeleted();if(L&&Array.isArray(L.deleted))L.deleted.forEach(id=>s.add(id));return s;}
 function myNumbers(){const L=myLayout();return L&&L.numbers&&typeof L.numbers==='object'?L.numbers:{};}
 function myDefaultNumber(id){return myHas(FIXED_ART_NUMBERS,id)?FIXED_ART_NUMBERS[id]:myHas(MY_NUMBERS,id)?MY_NUMBERS[id]:null;}
-function myCanDelete(id){const c=CMAP[id]||(MY_STASH.get(id)||{}).c;return!!c&&!c.special&&id!=='basic'&&id!=='goddess';}
+function myCanDelete(id){const c=CMAP[id]||(MY_STASH.get(id)||{}).c;return!!c&&!c.special&&id!=='basic'&&id!=='goddess'&&!MY_FIXED_SET.has(id);}
 function myDefaultOrder(){const L=[...WARD_DISPLAY_IDS],g=L.indexOf('goddess');L.splice(g<0?L.length:g,0,...MY_COSTUMES.map(c=>c.id));return L.filter(id=>CMAP[id]);}
-function myOrderIds(){const base=myDefaultOrder(),L=myLayout();if(!L)return base;const ok=new Set(base),seen=new Set(),out=[];
+function myOrderIds0(){const base=myDefaultOrder(),L=myLayout();if(!L)return base;const ok=new Set(base),seen=new Set(),out=[];
   for(const id of L.order)if(ok.has(id)&&!seen.has(id)){out.push(id);seen.add(id);}
   /* 並びに ない衣装（あとから くわえた衣装）は もとの となりの 前に */
   for(let i=0;i<base.length;i++){const id=base[i];if(seen.has(id))continue;let pos=out.length;for(let j=i+1;j<base.length;j++){const k=out.indexOf(base[j]);if(k>=0){pos=k;break;}}out.splice(pos,0,id);seen.add(id);}
   return out;}
 /* 番号の つく 絵（いまの 並び。素体の 絵は 最後 = マニュアルの 拡大鑑賞と 同じ じゅん） */
-function myArtIds(){return[...myOrderIds().filter(id=>myDefaultNumber(id)!=null),...Object.keys(BASE_NAME).map(b=>'base_'+b).filter(id=>myDefaultNumber(id)!=null)];}
+function myArtIds(){const c=myOrderIds().filter(id=>myDefaultNumber(id)!=null),b=Object.keys(BASE_NAME).map(b=>'base_'+b).filter(id=>myDefaultNumber(id)!=null);if(myBareBefore()){const g=c.indexOf('goddess');if(g>=0)return[...c.slice(0,g),...b,...c.slice(g)];}return[...c,...b];}
 function myEffMax(){let m=0;for(const id of myArtIds()){const n=viewerArtNumber(id);if(n!=null&&n>m)m=n;}return m;}
 function mySecret2Default(id){return myHas(MY_DEFAULT_S2,id)?MY_DEFAULT_S2[id]:false;}
 /* けす・もどす（この端末では すぐ。絵が ファイルに ある あいだは もどせる） */
 function myApplyDeletions(){const del=myDeletedIds(),built=myBuiltDeleted();
   for(const id of del){if(MY_STASH.has(id)||!CMAP[id]||!myCanDelete(id))continue;const c=CMAP[id];
-    if(MY_ORIG.has(id)){const i=COSTUMES.indexOf(c);if(i>=0)COSTUMES.splice(i,1);MY_STASH.set(id,{c,orig:true});}
+    if(MY_ORIG.has(id)){const i=COSTUMES.indexOf(c);if(i>=0)COSTUMES.splice(i,1);MY_STASH.set(id,{c,orig:true,atlas:ATLAS.yasuko.costumes[id],title:TITLE_FRONT[id]});}
     else if(c.builtin){const i=MY_COSTUMES.indexOf(c);if(i>=0)MY_COSTUMES.splice(i,1);MY_STASH.set(id,{c,atlas:ATLAS.yasuko.costumes[id],title:TITLE_FRONT[id]});}
     else continue;/* まだ 実装していない とりこみ衣装は その場で けす（MyStore） */
     delete CMAP[id];delete ATLAS.yasuko.costumes[id];delete TITLE_FRONT[id];WARD_FRONT_TITLE_IDS.delete(id);}
   for(const [id,st] of [...MY_STASH]){if(del.has(id)||built.has(id))continue;const c=st.c;
     if(st.orig){const o=MY_ORIG.get(id);let at=COSTUMES.findIndex(x=>MY_ORIG.has(x.id)&&MY_ORIG.get(x.id).i>o.i);if(at<0)at=COSTUMES.length;COSTUMES.splice(at,0,c);
-      ATLAS.yasuko.costumes[id]=o.atlas;if(o.title)TITLE_FRONT[id]=o.title;if(o.ward)WARD_FRONT_TITLE_IDS.add(id);}
+      ATLAS.yasuko.costumes[id]=st.atlas||o.atlas;if(st.title||o.title)TITLE_FRONT[id]=st.title||o.title;if(o.ward)WARD_FRONT_TITLE_IDS.add(id);}
     else{MY_COSTUMES.push(c);MY_COSTUMES.sort((a,b)=>(MY_ORDER.get(a.id)||0)-(MY_ORDER.get(b.id)||0));ATLAS.yasuko.costumes[id]=st.atlas;if(st.title)TITLE_FRONT[id]=st.title;WARD_FRONT_TITLE_IDS.add(id);}
     CMAP[id]=c;MY_STASH.delete(id);}
   if(typeof save!=='undefined'&&save&&save.costume&&save.costume!=='base'&&!CMAP[save.costume]){save.costume='basic';try{writeSave();}catch(e){}}}
-function applyCostumeLayout(){myApplyDeletions();const L=myLayout(),s2=L&&L.secret2||{};
+function applyCostumeLayout0(){myApplyDeletions();const L=myLayout(),s2=L&&L.secret2||{};
   for(const c of [...COSTUMES,...MY_COSTUMES]){if(!c||c.special)continue;c.secret2=myHas(s2,c.id)?!!s2[c.id]:mySecret2Default(c.id);
     if(c.builtin){const n=viewerArtNumber(c.id);if(n!=null)c.ab=c.ab.replace(/No\.\d+/,'No.'+n);}}
   iconCache.clear();}
@@ -3381,9 +3394,9 @@ function myLayoutCanon(L,extra,drop){if(!L)return null;const known=new Set([...M
   const order=(L.order||[]).filter(id=>known.has(id)&&!ds.has(id));
   const s2={};Object.keys(L.secret2||{}).sort().forEach(k=>{if(known.has(k)&&!ds.has(k)&&!!L.secret2[k]!==mySecret2Default(k))s2[k]=!!L.secret2[k];});
   const nums={};const N=L.numbers||{};Object.keys(N).sort().forEach(k=>{const v=N[k];if((known.has(k)||k.startsWith('base_'))&&!ds.has(k)&&Number.isInteger(v)&&v>0&&v!==myDefaultNumber(k))nums[k]=v;});
-  const o={order,secret2:s2};if(del.length)o.deleted=del;if(Object.keys(nums).length)o.numbers=nums;return o;}
+  const o={order,secret2:s2};if(L.bare==='beforeGoddess')o.bare='beforeGoddess';{const NM=L.names||{},nmo={};Object.keys(NM).sort().forEach(k=>{const v=String(NM[k]||'').trim().slice(0,20);if(known.has(k)&&!ds.has(k)&&v&&v!==String(myDefName(k)||'').replace(/\n/g,''))nmo[k]=v;});if(Object.keys(nmo).length)o.names=nmo;}if(del.length)o.deleted=del;if(Object.keys(nums).length)o.numbers=nums;return o;}
 function myLayoutText(L,extra,drop,src){const o=myLayoutCanon(L,extra,drop);if(o&&src)o.src=src;return o?myJsonScript(o):'null';}
-function mySaveLayoutDraft(order,s2,more){more=more||{};const cur=myLayout()||{};const L={order:order.slice(),secret2:{},deleted:[...new Set([...(more.deleted||cur.deleted||[]),...myBuiltDeleted()])],numbers:{...(more.numbers||cur.numbers||{})},
+function mySaveLayoutDraft(order,s2,more){more=more||{};const cur=myLayout()||{};const L={order:order.slice(),secret2:{},deleted:[...new Set([...(more.deleted||cur.deleted||[]),...myBuiltDeleted()])],numbers:{...(more.numbers||cur.numbers||{})},bare:(more.bare!==undefined?more.bare:cur.bare)||null,names:{...(more.names||cur.names||{})},
     stamp:Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36),base:VERSION};
   Object.keys(s2||{}).forEach(k=>{if(!!s2[k]!==mySecret2Default(k))L.secret2[k]=!!s2[k];});
   try{localStorage.setItem(LAYOUT_KEY,JSON.stringify(L));}catch(e){toast('並びを 保存できませんでした',3);}applyCostumeLayout();}
@@ -3466,7 +3479,7 @@ async function myBatchStart(fl){const from=MI?MI.from:'title';MB={from,files:fl.
     const info=MB.files.map(f=>({figs:(f.res&&f.res.figs||[]).filter(Boolean).map(x=>({sig:x.sig,feat:x.feat,h:x.h})),portrait:!!(f.res&&f.res.portrait)}));
     MB.groups=MY_ENG.groupFiles(info).filter(g=>g.reason!=='none').map(g=>({members:g.members,name:'',status:'todo'}));myNameGroups();
     const none=MB.files.filter((f,i)=>!MB.groups.some(g=>g.members.some(m=>m.file===i))).length;
-    myBusy(false);myBatchShow(none);}
+    await myBatchDupScan();myBusy(false);myBatchShow(none);}
   catch(e){console.error(e);myBusy(false);toast('絵を しらべられませんでした<br><small>'+String(e&&e.message||e).slice(0,80)+'</small>',6);}}
 const MB_ROLE={sheet:'向きの絵',portrait:'立ち絵'};
 async function myBatchMove(gi,fi){const g=MB.groups[gi],m=g.members.find(x=>x.file===fi);const opts=[],acts=[];
@@ -3475,18 +3488,18 @@ async function myBatchMove(gi,fi){const g=MB.groups[gi],m=g.members.find(x=>x.fi
   if(m.role==='portrait'){opts.push('向きの絵として つかう');acts.push(()=>{m.role='sheet';});}else{opts.push('正面の 立ち絵に する（タイトル・衣装えらび・マニュアル用）');acts.push(()=>{g.members.forEach(x=>{if(x.role==='portrait')x.role='sheet';});m.role='portrait';});}
   opts.push('この絵は つかわない');acts.push(()=>{g.members=g.members.filter(x=>x.file!==fi);});
   const k=await myChoose(`「${MB.files[fi].name.replace(/</g,'&lt;')}」を どうしますか？`,opts);if(k<0)return;acts[k]();
-  MB.groups=MB.groups.filter(h=>h.members.length);myBatchShow();}
+  MB.groups=MB.groups.filter(h=>h.members.length);await myBatchDupScan();myBatchShow();}
 function myBatchSources(g){const ok=JSON.stringify({bgMode:'auto',grid:null,protectWhite:false,ground:true,sheer:true});
   return g.members.map(m=>{const f=MB.files[m.file];return{name:f.name,type:f.type,blob:f.blob,bytes:null,role:m.role,img:null,res:f.res,optKey:ok,thumb:f.thumb,scale:f.scale,ow:f.ow,oh:f.oh};});}
 async function myBatchOpenGroup(gi){const g=MB.groups[gi];MB.cur=gi;MI=myNewSession(MB.from);MI.batch={gi};MI.name=g.name;MI.sources=myBatchSources(g);$('mcName').value='';
   showOnly('scrMyCos');$('mcBatch').classList.add('hidden');$('mcIntro').classList.add('hidden');await myProcessAll(false);}
 function myBatchNext(){const gi=MB.groups.findIndex(g=>g.status==='todo');if(gi<0){myBatchShow();return;}myBatchOpenGroup(gi);}
-function myBatchNav(){const nav=$('mcBatchNav');if(!MI||!MI.batch||!MB){nav.classList.add('hidden');$('mcSave').textContent='この衣装を くわえる';return;}
+function myBatchNav0(){const nav=$('mcBatchNav');if(!MI||!MI.batch||!MB){nav.classList.add('hidden');$('mcSave').textContent='この衣装を くわえる';return;}
   const gi=MI.batch.gi,n=MB.groups.length;nav.classList.remove('hidden');nav.innerHTML=`<span>衣装 ${gi+1}/${n}</span><button class="btn sub" id="mbSkip">この衣装は とばす</button><button class="btn sub" id="mbList2">一覧へ</button>`;
   $('mbSkip').onclick=()=>{MB.groups[gi].status='skip';myStopAnim();myBatchNext();};$('mbList2').onclick=()=>{myStopAnim();myBatchShow();};
   $('mcSave').textContent=MB.groups.some((g,i)=>i!==gi&&g.status==='todo')?'この衣装を くわえて つぎへ':'この衣装を くわえて おわる';}
-function myBatchAfterSave(id){const g=MB.groups[MI.batch.gi];g.status='done';g.savedId=id;MI=null;if(MB.groups.some(h=>h.status==='todo'))myBatchNext();else myBatchShow();}
-async function myBatchAll(){const ids=[];try{for(let gi=0;gi<MB.groups.length;gi++){const g=MB.groups[gi];if(g.status!=='todo')continue;
+function myBatchAfterSave(id){const g=MB.groups[MI.batch.gi],ed=MI.batch.edit;g.status='done';g.savedId=id;MI=null;if(ed){myBatchShow();return;}if(MB.groups.some(h=>h.status==='todo'))myBatchNext();else myBatchShow();}
+async function myBatchAll(){const ids=[];const skipDup=await myBatchDupAsk();if(skipDup===null)return;try{for(let gi=0;gi<MB.groups.length;gi++){const g=MB.groups[gi];if(g.status==='todo'&&skipDup&&g.dups&&g.dups.length)g.status='skip';if(g.status!=='todo')continue;
       myBusy(true,`衣装を くわえています ${gi+1}/${MB.groups.length}`,gi/MB.groups.length);
       MI=myNewSession(MB.from);MI.batch={gi};MI.sources=myBatchSources(g);myCollectFigs();if(!MI.figs.length){g.status='skip';continue;}await myAutoAssign();
       const r=await mySaveCurrent(g.name,gi);g.status='done';g.savedId=r.id;ids.push(r.id);}
@@ -3501,18 +3514,20 @@ async function mySaveCurrent(name,seq){await Promise.all(MI.sources.map(async s=
   const rec={id,rev:MI.editId?MI.rev:1,ver:1,engine:MY_ENG.ENGINE_VERSION,name,created:MI.created||now,updated:now,order:MI.order||now,ratio:plan.ratio,viewBox:vb,col,trail,
     sheet:{type:'image/png',buf:sheet},title:{type:'image/png',buf:tbuf},titleFrom:myUsePortrait()?'portrait':'sheet',figCount:MI.figs.length,
     frames:MI.frames.map(f=>({fig:f.fig,mirror:!!f.mirror,how:f.how})),opts:MI.opts,
-    sources:MI.sources.filter(s=>s.bytes).map(s=>({name:s.name,type:s.type,role:s.role,buf:s.bytes,w:s.img?s.img.ow:(s.ow||0),h:s.img?s.img.oh:(s.oh||0)}))};
-  const stored=await MyStore.put(rec);registerMyCostume(rec);applyCostumeLayout();return{id,stored,name};}
-$('mcSave').onclick=async()=>{if(!MI||!MI.frames)return;const name=($('mcName').value||'').trim().slice(0,20)||myDefaultName();
+    sources:MI.sources.filter(s=>s.bytes).map(s=>({name:s.name,type:s.type,role:s.role,buf:s.bytes,touch:s.touch||null,w:s.img?s.img.ow:(s.ow||0),h:s.img?s.img.oh:(s.oh||0)}))};
+  const stored=await MyStore.put(rec);if(myIsTarget(id))myArtOverride(rec);else registerMyCostume(rec);applyCostumeLayout();return{id,stored,name};}
+const myV010Save=async()=>{if(!MI||!MI.frames)return;const name=($('mcName').value||'').trim().slice(0,20)||myDefaultName();
   try{myBusy(true,'衣装を つくっています',0.3);await new Promise(r=>setTimeout(r,30));const r=await mySaveCurrent(name,MI.batch?MI.batch.gi:0);myBusy(false);
-    toast(`新しい衣装『${name.replace(/</g,'&lt;')}』を くわえました！`+(r.stored?'':'<br><small>この端末では 保存できないため、とじると きえます</small>'),r.stored?3:7);
+    toast((MI&&MI.editId?`『${name.replace(/</g,'&lt;')}』を なおしました！`:`新しい衣装『${name.replace(/</g,'&lt;')}』を くわえました！`)+(r.stored?'':'<br><small>この端末では 保存できないため、とじると きえます</small>'),r.stored?3:7);
     if(MI.batch&&MB)myBatchAfterSave(r.id);else myBackToWard(r.id);}
   catch(e){console.error(e);myBusy(false);toast('衣装を 保存できませんでした<br><small>'+String(e&&e.message||e).slice(0,80)+'</small>',6);}};
 
 /* ---- 並べかえ・第2のひみつ・けす・番号 画面 ---- */
 const myOrderScr=document.createElement('div');myOrderScr.id='scrMyOrder';myOrderScr.className='screen dim hidden';myOrderScr.innerHTML=`<div class="card">
  <div class="wardHead"><h2>並べかえ・けす・番号</h2><button class="btn sub small" id="moBack">もどる</button></div>
- <p class="mcNote" style="font-size:14px;margin:4px 0">衣装を タップして えらび、▲▼ か、うつしたい ところの 衣装を タップ（そこへ うつります）。「ひみつ2」に チェックした 衣装は 第2のひみつ（素体を ひらく）まで かくれます。「けす」で 衣装を けせます。<br>この端末では すぐ かわります。「実装」すると 次の版に 入ります（けした 衣装の 絵は ファイルからも ぬけて 小さく なります。GitHub の「前の版に もどす」で もどせます）。</p>
+ <p class="mcNote" style="font-size:14px;margin:4px 0"><b>1〜11番（基本衣装〜袴）は 固定</b>（うごかせない・けせない）。ほかの 衣装を タップして えらび、▲▼ か、うつしたい ところの 衣装を タップ（そこへ うつります）。「ひみつ2」に チェックした 衣装は 第2のひみつ（素体を ひらく）まで かくれます。「けす」で 衣装を けせます。<br>この端末では すぐ かわります。「実装」すると 次の版に 入ります（けした 衣装の 絵は ファイルからも ぬけて 小さく なります。GitHub の「前の版に もどす」で もどせます）。</p>
+ <div class="mcRow" style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0"><button class="btn moSmall" id="moAuto">にている 順に 自動で ならべる</button><button class="btn sub moSmall" id="moCand">削除候補を しらべる</button></div>
+ <div id="moCandInfo"></div>
  <div id="moBar" class="hidden"></div>
  <div id="moList"></div>
  <div id="moDel"></div>
@@ -3533,7 +3548,7 @@ async function myDeleteCostume(id){const c=CMAP[id];if(!c||!myCanDelete(id))retu
   if(save.costume===id){save.costume='basic';writeSave();}moSel=null;myRenderOrder();toast('けしました',2);}
 function myUndeleteCostume(id){const L=myLayout()||{},st=myOrderState();mySaveLayoutDraft(st.ids,st.s2,{deleted:(L.deleted||[]).filter(x=>x!==id)});
   /* もどした衣装は もとの 位置（並びに あれば その位置） */myRenderOrder();toast('もどしました',2);}
-function myRenderOrder(){const{ids,s2}=myOrderState(),list=$('moList');list.innerHTML='';loadImg(ATLAS.thumbs.file);
+function myRenderOrder0(){const{ids,s2}=myOrderState(),list=$('moList');list.innerHTML='';loadImg(ATLAS.thumbs.file);
   ids.forEach((id,i)=>{const c=CMAP[id];if(!c)return;const row=document.createElement('div');row.className='moRow'+(moSel===id?' sel':'')+(c.secret2?' hid':'');row.dataset.id=id;
     const n=document.createElement('span');n.className='n';n.textContent=i+1;const cv=document.createElement('canvas');cv.width=80;cv.height=86;
     const f=thumbFrame(thumbId(id));const paint=()=>{if(!cv.isConnected)return;const x=cv.getContext('2d');x.clearRect(0,0,80,86);x.imageSmoothingQuality='high';drawYasukoDetail(x,f,0,0,80,86);};loadImg(f.file).then(()=>requestAnimationFrame(paint));
@@ -3568,7 +3583,7 @@ $('moNum').onclick=async()=>{const k=await myChoose('番号を どう ふりな�
 $('moBack').onclick=()=>{moSel=null;showOnly(null);openMyImport({from:moFrom});};
 $('moBuilt').onclick=async()=>{if(!await myAsk('この端末の 並べかえ・けす・番号の 変更を やめて、公開中の 版に もどしますか？','もどす','やめる'))return;try{localStorage.removeItem(LAYOUT_KEY);}catch(e){}applyCostumeLayout();moSel=null;myRenderOrder();};
 $('moDefault').onclick=async()=>{if(!await myAsk('最初の 並び（v0.8.1 第3稿）と 最初の 第2のひみつに もどしますか？<br><small>けした 衣装と 番号は そのまま。実装すると 次の版にも 入ります</small>','もどす','やめる'))return;
-  const s2={};for(const c of [...COSTUMES,...MY_COSTUMES])if(c&&!c.special)s2[c.id]=mySecret2Default(c.id);mySaveLayoutDraft(myDefaultOrder(),s2);moSel=null;myRenderOrder();};
+  const s2={};for(const c of [...COSTUMES,...MY_COSTUMES])if(c&&!c.special)s2[c.id]=mySecret2Default(c.id);mySaveLayoutDraft(myDefaultOrder(),s2,{bare:null});moSel=null;myRenderOrder();};
 
 /* ---- GitHub 自動配置 ---- */
 const MY_ASSEMBLE_PY="#!/usr/bin/env python3\n\"\"\"GitHub Actions step: join parts/index.html.partNNN byte-for-byte, verify SHA-256, write dist/index.html.\n\nThe parts are produced by tools/build_html.py from src/ (game.html + assets/).  Nothing here\nedits the game: if a part is missing, renamed, re-encoded or changed, the build stops and the\ncurrently published site stays as it is.\n\"\"\"\nfrom pathlib import Path\nimport hashlib\nimport re\nimport sys\n\nsrc = Path('parts')\nparts = sorted(src.glob('index.html.part*'))\nif not parts:\n    sys.exit('ERROR: no parts found in parts/')\nnumbers = []\nfor p in parts:\n    m = re.fullmatch(r'index\\.html\\.part(\\d{3})', p.name)\n    if not m:\n        sys.exit(f'ERROR: unexpected part name: {p.name}')\n    numbers.append(int(m.group(1)))\nif numbers != list(range(1, len(parts) + 1)):\n    sys.exit(f'ERROR: missing or out-of-order parts: {numbers}')\nraw = b''.join(p.read_bytes() for p in parts)\nsha_file = src / 'index.html.sha256'\nif not sha_file.exists():\n    sys.exit('ERROR: parts/index.html.sha256 missing')\nwanted = sha_file.read_text(encoding='ascii').split()[0].lower()\nactual = hashlib.sha256(raw).hexdigest()\nif actual != wanted:\n    sys.exit(f'ERROR: sha256 mismatch: wanted {wanted}, got {actual}')\nif not raw.startswith(b'<!DOCTYPE html>') or not raw.rstrip().endswith(b'<\/html>') or b'window.__ASSETS={' not in raw:\n    sys.exit('ERROR: assembled file does not look like the game index.html')\nout = Path('dist')\nout.mkdir(exist_ok=True)\n(out / 'index.html').write_bytes(raw)\nfor p in parts:\n    print(f'{p.name}: {p.stat().st_size} bytes')\nprint(f'OK: dist/index.html {len(raw)} bytes, sha256 {actual}')\n";
@@ -3688,11 +3703,11 @@ function myElHas(el,key){let prev='';for(const n of el.childNodes){if(n.nodeType
    けした衣装の 絵は ファイルから ぬく（後ろの パーツが 前に つまる）。変わり はじめる パーツの 前までは そのまま、
    そこからは BUILD_INFO.partMid（パーツ境目ごとの SHA-256 途中状態）から 続きを 計算し、1パーツずつ つくる。 */
 function myDeletePlan(){const del=myDeletedIds(),built=myBuiltDeleted(),bi=new Set((Array.isArray(BUILTIN_MY)?BUILTIN_MY:[]).map(e=>e.id));
-  const builtin=[...del].filter(id=>bi.has(id)),orig=[...del].filter(id=>MY_ORIG.has(id)&&!built.has(id)).sort();
+  const builtin=[...del].filter(id=>bi.has(id)&&!MY_ORIG.has(id)),artDel=[...del].filter(id=>bi.has(id)&&MY_ORIG.has(id)),orig=[...del].filter(id=>MY_ORIG.has(id)&&!built.has(id)).sort();
   const keepUse=new Set();for(const [id,o] of MY_ORIG)if(!del.has(id))o.files.forEach(f=>keepUse.add(f));
-  const files=new Set();orig.forEach(id=>MY_ORIG.get(id).files.forEach(f=>{if(!keepUse.has(f))files.add(f);}));
-  return{builtin,orig,files};}
-function myPkgSummary(p){const a=[];if(p.entries.length)a.push(p.entries.map(e=>`No.${(p.dispNo&&p.dispNo[e.id])||e.no}『${e.name}』`).join('・')+' を 実装');if(p.deletedNames&&p.deletedNames.length)a.push(p.deletedNames.map(n=>`『${n}』`).join('・')+' を けす');
+  const files=new Set();orig.forEach(id=>{if(bi.has(id))return;MY_ORIG.get(id).files.forEach(f=>{if(!keepUse.has(f))files.add(f);});});
+  return{builtin,orig,files,artDel};}
+function myPkgSummary(p){const a=[];if(p.entries.length)a.push(p.entries.map(e=>`No.${(p.dispNo&&p.dispNo[e.id])||e.no}『${e.name}』`).join('・')+' を 実装');if(p.artNames&&p.artNames.length)a.push(p.artNames.map(n=>`『${n}』`).join('・')+' の 絵を さしかえ');if(p.deletedNames&&p.deletedNames.length)a.push(p.deletedNames.map(n=>`『${n}』`).join('・')+' を けす');
   if(!a.length||p.layout)a.push('並べかえ・番号・第2のひみつ を 更新');return a.join('／');}
 function myImplNote(){if(!myLayoutChanged())return;const dp=myDeletePlan(),names=[...dp.builtin,...dp.orig].map(myOrigName);let h='<p>';
   if(names.length)h+=`<b>けす 衣装</b>：${names.map(n=>'『'+myEsc(n)+'』').join('・')}（次の版で 絵も ファイルから ぬけて 小さく なります）<br>`;
@@ -3704,10 +3719,10 @@ async function myMakePackage(ids,ver,progress){const BI=BUILD_INFO;if(!BI||BI.v!
   /* 公開中のファイルと くらべられるときは くらべる（ちがえば 中止） */
   progress('公開中の ファイルと くらべています',0.06);const chk=await myVerifyTail(BI,oldTail);if(chk==='diff')throw new Error('公開中の ファイルが この画面の版と ちがいます。ページを 再読み込みしてから もう一度 つくってください');
   /* けす 衣装 → 絵の スクリプトを はずす／チャンクから その絵だけ ぬく（PC の build_html.py と 同じ 形） */
-  const dp=myDeletePlan(),bset=new Set(dp.builtin),allB=Array.isArray(BUILTIN_MY)?BUILTIN_MY:[],keepB=allB.filter(e=>!bset.has(e.id)),bfile=new Map(allB.map(e=>[e.file,e.id]));
+  const dp=myDeletePlan(),bset=new Set([...dp.builtin,...dp.artDel]),allB=Array.isArray(BUILTIN_MY)?BUILTIN_MY:[],keepB=allB.filter(e=>!bset.has(e.id)),bfile=new Map(allB.map(e=>[e.file,e.id]));const art=await myArtPrep(ids.filter(id=>MY_ART.has(id)),ver,enc);ids=ids.filter(id=>!MY_ART.has(id));for(const f of art.origFiles)dp.files.add(f);
   const nsegs=[];let first=Infinity,left=new Set(dp.files);
   for(let gi=0;gi<segs.length;gi++){const g=segs[gi],n0=g.el.firstChild,head=n0.substringData(31,Math.min(240,n0.length-31)),m=/^"([^"]+)":"data:/.exec(head),bid=m&&bfile.get(m[1]);
-    if(bid&&bset.has(bid)){first=Math.min(first,g.off);continue;}
+    if(bid&&art.repl.has(bid)&&!bset.has(bid)){const r=art.repl.get(bid);nsegs.push({len:r.bytes.length,bytes:r.bytes});first=Math.min(first,g.off);continue;}if(bid&&bset.has(bid)){first=Math.min(first,g.off);continue;}
     if(left.size&&!bid){progress('けす 絵を さがしています',0.08+0.1*gi/segs.length);let t=null;
       for(const f of [...left]){const key=JSON.stringify(f)+':"data:';if(t===null){if(!myElHas(g.el,key))continue;t=g.el.text;}
         const a=t.indexOf(key);if(a<0)continue;if(t.indexOf(key,a+1)>=0)throw new Error('けす 絵の 位置が わかりません: '+f);const b=t.indexOf('"',a+key.length)+1;
@@ -3723,7 +3738,7 @@ async function myMakePackage(ids,ver,progress){const BI=BUILD_INFO;if(!BI||BI.v!
     const bytes=enc.encode('<script>Object.assign(window.__ASSETS,{'+JSON.stringify(fs.file)+':'+JSON.stringify(a)+','+JSON.stringify(fs.title)+':'+JSON.stringify(b)+'});<\/script>\n');nsegs.push({len:bytes.length,bytes});
     const no=++intl,d=disp++;if(d!==no)numFix[rec.id]=d;
     entries.push({id:rec.id,no,name:String(rec.name||'衣装').slice(0,20),file:fs.file,title:fs.title,ratio:rec.ratio||1,viewBox:rec.viewBox||[0,0,391,415],col:rec.col||'#9b2c46',trail:rec.trail||'#f6c1cc',since:ver});}
-  let off=BI.chunkStart;for(const g of nsegs){g.off=off;off+=g.len;}const E2=off,T2=Math.floor(E2/P)*P;
+  for(const r of art.add)nsegs.push({len:r.bytes.length,bytes:r.bytes});let off=BI.chunkStart;for(const g of nsegs){g.off=off;off+=g.len;}const E2=off,T2=Math.floor(E2/P)*P;
   const S=Math.min(BI.T,Math.floor(Math.min(first,BI.assetEnd)/P)*P),K=S/P;
   if(S<BI.T&&!(Array.isArray(BI.partMid)&&BI.partMid.length>=K&&Array.isArray(BI.partGit)))throw new Error('この版では 前の パーツの 衣装を けせません（PC で 作りなおした 版で けしてください）');
   const pre=S<BI.chunkStart?await myPrefixSeg():null;
@@ -3737,8 +3752,8 @@ async function myMakePackage(ids,ver,progress){const BI=BUILD_INFO;if(!BI||BI.v!
   /* 本体: 版・実装ずみ衣装・並び・次回用の情報だけ 書きかえる */
   const oldMain=mainEl.text,oldPostBytes=enc.encode(BI.postPrefix+oldMain+BI.postSuffix),st0=MY_SHA.start({H:BI.mid,n:BI.T});MY_SHA.update(st0,oldTail);MY_SHA.update(st0,oldPostBytes);const oldSha=MY_SHA.finish(st0);
   const cut=(t,mk,val)=>{const i=t.indexOf(mk[0]),j=t.indexOf(mk[1],i);if(i<0||j<0)throw new Error('本体の 目印が ありません');return t.slice(0,i+mk[0].length)+val+t.slice(j);};
-  const builtin=[...keepB,...entries];
-  let main=oldMain.replace(/const VERSION='[^']*', VERSION_NAME='[^']*';/,()=>`const VERSION='${ver}', VERSION_NAME='衣装${builtin.length}着 実装版';`);
+  const builtin=[...keepB.map(e=>art.upd.get(e.id)||e),...entries,...art.add.map(r=>r.entry)];
+  let main=oldMain.replace(/const VERSION='[^']*', VERSION_NAME='[^']*';/,()=>`const VERSION='${ver}', VERSION_NAME='衣装${builtin.filter(e=>!e.art).length}着 実装版';`);
   if(main===oldMain)throw new Error('版の 目印が ありません');
   main=cut(main,MK_BM,myJsonScript(builtin));
   const L0=myLayout(),dr=myLayoutDraft();let lay='null';
@@ -3759,7 +3774,7 @@ async function myMakePackage(ids,ver,progress){const BI=BUILD_INFO;if(!BI||BI.v!
   const oldPart=k=>(k-1)*P<BI.chunkStart&&!pre?null:myRangeBytes(oldAll,(k-1)*P,Math.min(oldN,k*P));
   const deletedNames=[...dp.builtin.map(id=>myOrigName(id)),...dp.orig.map(id=>myOrigName(id))];
   return{_P:P,_K:K,_oldK:oldK,_old:myConcat([oldTail,oldPostBytes]),_oldSha:oldSha,_oldTotal:oldTotal,_oldPart:oldPart,_part:part,_shaFile:shaFile,
-    layout:myLayoutChanged(),ver,sha,entries,dispNo:Object.fromEntries(entries.map(e=>[e.id,numFix[e.id]||e.no])),deleted:[...dp.builtin,...dp.orig],deletedNames,
+    layout:myLayoutChanged(),ver,sha,entries,dispNo:Object.fromEntries(entries.map(e=>[e.id,numFix[e.id]||e.no])),deleted:[...new Set([...dp.builtin,...dp.artDel,...dp.orig])],deletedNames,artNames:art.names,artIds:[...art.ids],
     parts:parts.map(p=>({name:p.name,size:p.size})),firstPart:K+1,totalParts:total,zips,verified:chk,newBytes:N2,oldBytes:oldN};}
 
 function myRestoreZip(cur){return new File([myZip([...cur.parts,cur.shaFile])],`Yakko_${VERSION}_復元用.zip`,{type:'application/zip'});}
@@ -3855,7 +3870,7 @@ function myBatchShow(none){showOnly('scrMyCos');$('mcIntro').classList.add('hidd
   const list=$('mbList');
   MB.groups.forEach((g,gi)=>{const card=document.createElement('div');card.className='mbCard '+(g.status==='done'?'done':g.status==='skip'?'skip':'');card.setAttribute('role','button');card.tabIndex=0;card.dataset.gi=gi;
     const head=document.createElement('div');head.className='mbHead';const nm=document.createElement('span');nm.className='nm';nm.textContent=`${gi+1}. ${g.name}`;
-    const go=document.createElement('span');go.className='go'+(g.status==='done'?' ok':'');go.textContent=g.status==='done'?'✓ くわえた':g.status==='skip'?'とばした・確認 ›':'確認する ›';head.append(nm,go);
+    const go=document.createElement('span');go.className='go'+(g.status==='done'?' ok':'');go.textContent=g.status==='done'?'✓ くわえた・なおす ›':g.status==='skip'?'とばした・確認 ›':'確認する ›';head.append(nm,go);
     const body=document.createElement('div');body.className='mbBody';
     const fr=document.createElement('div');fr.className='mbFront';const cv=document.createElement('canvas');cv.width=240;cv.height=300;myBatchFront(g,cv);const fl=document.createElement('small');fl.textContent='正面（自動）';fr.append(cv,fl);
     const files=document.createElement('div');files.className='mbFiles n'+Math.min(3,g.members.length);
@@ -3864,8 +3879,8 @@ function myBatchShow(none){showOnly('scrMyCos');$('mcIntro').classList.add('hidd
       const ft=document.createElement('div');ft.className='ft';const nf=(f.res&&f.res.figs||[]).filter(Boolean).length;const lb=document.createElement('span');lb.textContent=g.members.length>=3?(m.role==='portrait'?'立ち絵':''):`${MB_ROLE[m.role]}（${nf}人）`;if(lb.textContent)ft.appendChild(lb);
       if(g.status!=='done'){const fx=document.createElement('button');fx.className='btn sub fix';fx.textContent='なおす';fx.setAttribute('aria-label',`「${f.name}」の まとめかたを なおす`);fx.onclick=e=>{e.stopPropagation();myBatchMove(gi,m.file);};ft.appendChild(fx);}
       box.append(t,ft);files.appendChild(box);});
-    body.append(fr,files);card.append(head,body);
-    card.onclick=()=>{if(g.status==='done'){toast('くわえた 衣装は 衣装えらびの「なおす」で なおせます',3);return;}MB.scroll=$('scrMyCos').scrollTop;myBatchOpenGroup(gi);};
+    body.append(fr,files);card.append(head,body);if(g.dups&&g.dups.length&&g.status!=='done')card.appendChild(myDupBox(g.dups));
+    card.onclick=()=>{MB.scroll=$('scrMyCos').scrollTop;if(g.status==='done'){myBatchEditDone(gi);return;}myBatchOpenGroup(gi);};
     card.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();card.onclick();}};
     list.appendChild(card);});
   if(MB.scroll!=null){const y=MB.scroll;MB.scroll=null;requestAnimationFrame(()=>{$('scrMyCos').scrollTop=y;});}
@@ -3891,6 +3906,380 @@ function myBatchFront(g,cv){/* カードの 正面（立ち絵か いちばん �
   document.addEventListener('focusout',()=>{setTimeout(()=>{if(isText(document.activeElement))return;document.querySelectorAll('.screen.kbPad').forEach(s=>s.classList.remove('kbPad'));cur=null;
     if(window.scrollY||document.documentElement.scrollTop)window.scrollTo(0,0);},200);});
   if(window.visualViewport)visualViewport.addEventListener('resize',()=>{if(cur)setTimeout(fit,30);});})();
+
+/* ============ v0.12 衣装の「にている度」（同じ絵の 警告・にている順の 並べかえ） ============
+   正面の 絵（透明つき）から 小さな 指紋を つくる:
+   - t: 人物の 高さを 32 に そろえた 16×32 の 絵（灰色の 上に 重ねた RGB と 透明度）… 同じ絵かどうか
+   - hd: 頭の まわり（上 30%）の 12×12 … 顔・髪型
+   - fy/fh: 顔（肌いろ）の 中心の 高さ・顔の 大きさ（人物の 高さに 対する わりあい）… 頭身
+   - asp: 横はば ÷ 高さ、sk: 肌の わりあい（布の すくなさ）、hair: 髪の 色、cloth: 服の 色（MY_ENG.colorSig） */
+const MY_SIG_VER=1;
+const mySkin=(r,g,b)=>r>195&&g>150&&b<g-3&&r-b>16&&r-g<70&&r-g>4;
+function mySigOf(w,h,data){let x0=w,y0=h,x1=-1,y1=-1,na=0,nsk=0;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const o=(y*w+x)*4;if(data[o+3]>40){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}}
+  if(x1<0)return null;const bw=x1-x0+1,bh=y1-y0+1;
+  /* 小さな 絵に （3×3 点の 平均） */
+  const samp=(sx0,sy0,sw,sh,TW,TH,keep)=>{const out=new Uint8Array(TW*TH*4);let s,ox=0,oy=0;
+    if(keep){s=TH/sh;ox=(TW-sw*s)/2;}else s=null;
+    for(let j=0;j<TH;j++)for(let i=0;i<TW;i++){let r=0,g=0,b=0,a=0,n=0;
+      for(let v=0;v<3;v++)for(let u=0;u<3;u++){const fx=keep?sx0+(i+(u+.5)/3-ox)/s:sx0+(i+(u+.5)/3)*sw/TW,fy=keep?sy0+(j+(v+.5)/3)/s:sy0+(j+(v+.5)/3)*sh/TH;const X=Math.floor(fx),Y=Math.floor(fy);n++;
+        if(X<0||Y<0||X>=w||Y>=h)continue;const o=(Y*w+X)*4,al=data[o+3]/255;r+=data[o]*al;g+=data[o+1]*al;b+=data[o+2]*al;a+=al;}
+      const q=(j*TW+i)*4;/* 灰色（128）の 上に */out[q]=Math.round((r+(n-a)*128)/n);out[q+1]=Math.round((g+(n-a)*128)/n);out[q+2]=Math.round((b+(n-a)*128)/n);out[q+3]=Math.round(255*a/n);}
+    return out;};
+  const t=samp(x0,y0,bw,bh,16,32,true);
+  /* 頭: 上 30% の 透明でない ところの 横の 中心 */
+  const hb=Math.max(4,Math.round(bh*0.3));let cx=0,cn=0;for(let y=y0;y<y0+hb;y++)for(let x=x0;x<=x1;x++){if(data[(y*w+x)*4+3]>40){cx+=x;cn++;}}cx=cn?cx/cn:(x0+x1)/2;
+  const hd=samp(cx-hb/2,y0,hb,hb,12,12,false);
+  /* 顔（肌）: 上 45% の 肌の 行 */
+  const top=Math.round(bh*0.45),rows=new Float64Array(top);let sy=0,sn=0;
+  const st=Math.max(1,Math.floor(Math.sqrt(w*h/90000)));
+  for(let y=y0;y<=y1;y+=st)for(let x=x0;x<=x1;x+=st){const o=(y*w+x)*4;if(data[o+3]<200)continue;na++;if(mySkin(data[o],data[o+1],data[o+2])){nsk++;const ry=y-y0;if(ry<top){rows[ry]++;sy+=ry;sn++;}}}
+  let mx=0;for(const v of rows)if(v>mx)mx=v;let fa=-1,fb=-1;for(let r=0;r<top;r++)if(rows[r]>mx*0.3){if(fa<0)fa=r;fb=r;}
+  const fy=sn?sy/sn/bh:0.2,fh=fa>=0?(fb-fa+1)/bh:0.1;
+  /* 髪: 上 30% の 肌いがいの 色 */
+  const hair=new Float64Array(15);let hn=0;
+  for(let y=y0;y<y0+hb;y+=st)for(let x=x0;x<=x1;x+=st){const o=(y*w+x)*4;if(data[o+3]<200)continue;const r=data[o],g=data[o+1],b=data[o+2];if(mySkin(r,g,b))continue;
+    const M=Math.max(r,g,b),m=Math.min(r,g,b),v=M/255,s=M?(M-m)/M:0;let k;if(s<0.14||v<0.2)k=12+Math.min(2,Math.floor(v*3));else{const d=M-m;let hh=M===r?((g-b)/d)%6:M===g?(b-r)/d+2:(r-g)/d+4;hh=(hh*60+360)%360;k=Math.floor(hh/30)%12;}hair[k]++;hn++;}
+  for(let k=0;k<15;k++)hair[k]/=Math.max(1,hn);
+  const cloth=(typeof MY_ENG!=='undefined'&&MY_ENG.colorSig)?MY_ENG.colorSig({w,h,data}):[];
+  return{v:MY_SIG_VER,t,hd,fy,fh,asp:bw/bh,sk:na?nsk/na:0,hair:Array.from(hair),cloth};}
+function mySigPix(a,b){let d=0,da=0;const n=a.length/4;for(let i=0;i<a.length;i+=4){d+=Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2]);da+=Math.abs(a[i+3]-b[i+3]);}return{rgb:d/(n*765),a:da/(n*255)};}
+const mySimH=(a,b)=>{let s=0;for(let k=0;k<Math.min(a.length,b.length);k++)s+=Math.min(a[k],b[k]);return s;};
+/* 同じ絵か（0〜1。1 = まったく 同じ） */
+function mySigDupDist(a,b){const p=mySigPix(a.t,b.t),q=mySigPix(a.hd,b.hd);return 0.45*p.rgb+0.25*p.a+0.3*q.rgb;}
+/* 絵柄の ちかさ（小さいほど にている。顔の 高さ・大きさ＝頭身、横はば、頭の 絵、髪の 色、肌の わりあい、服の 色） */
+function mySigStyle(a,b){const q=mySigPix(a.hd,b.hd),p=mySigPix(a.t,b.t);
+  return 3.0*Math.abs(a.fy-b.fy)+3.0*Math.abs(a.fh-b.fh)+1.2*Math.abs(a.asp-b.asp)+2.0*q.rgb+0.8*(1-mySimH(a.hair,b.hair))+0.8*Math.abs(a.sk-b.sk)+0.5*(1-mySimH(a.cloth,b.cloth))+1.0*p.rgb+0.6*p.a;}
+/* 保存用（localStorage） */
+const myB64e=u=>{let s='';for(let i=0;i<u.length;i++)s+=String.fromCharCode(u[i]);return btoa(s);},myB64d=s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u;};
+function mySigPack(g){return g&&{...g,t:myB64e(g.t),hd:myB64e(g.hd),fy:+g.fy.toFixed(4),fh:+g.fh.toFixed(4),asp:+g.asp.toFixed(4),sk:+g.sk.toFixed(4),hair:g.hair.map(v=>+v.toFixed(3)),cloth:g.cloth.map(v=>+v.toFixed(3))};}
+function mySigUnpack(g){return g&&{...g,t:myB64d(g.t),hd:myB64d(g.hd)};}
+/* 2つの 衣装（8方向の 指紋）の 重なりぐあい: 同じ 向きどうしの 平均（小さいほど 同じ） */
+function mySigPairDist(A,B){let s=0,n=0;for(let d=0;d<8;d++)if(A[d]&&B[d]){s+=mySigDupDist(A[d],B[d]);n++;}return n?s/n:1;}
+/* とりこむ 絵（見つけた 人物 ぜんぶ）と 衣装（8方向）: 人物ごとの いちばん にている 向きを、よい方から 2つ 平均（左右反転も 見る） */
+function mySigImportDist(figSigs,B){const best=figSigs.map(p=>{let m=1;for(let d=0;d<8;d++)if(B[d])for(const q of p)if(q){const v=mySigDupDist(q,B[d]);if(v<m)m=v;}return m;}).sort((a,b)=>a-b);
+  return best.length?(best[0]+(best[1]??best[0]))/2:1;}
+const MY_DUP_SAME=0.02,MY_DUP_NEAR=0.04,MY_DUP_PAIR=0.03;
+/* にている 順の 道すじ（パラパラまんが）: start から はじめ、end（の 指紋）に いちばん ちかい ところで おわる。近いもの順＋2-opt */
+function myChain(ids,sig,startSig,endSig){const n=ids.length;if(n<2)return ids.slice();const D=[];for(let i=0;i<n;i++){D.push(new Float64Array(n));for(let j=0;j<i;j++){const v=mySigStyle(sig[ids[i]],sig[ids[j]]);D[i][j]=v;D[j][i]=v;}}
+  const S=ids.map(id=>mySigStyle(startSig,sig[id])),E=ids.map(id=>endSig?mySigStyle(sig[id],endSig):0);
+  /* 近いもの順 */let cur=-1;const used=new Uint8Array(n),path=[];for(let k=0;k<n;k++){let b=-1,bv=1e9;for(let j=0;j<n;j++)if(!used[j]){const v=cur<0?S[j]:D[cur][j];if(v<bv){bv=v;b=j;}}used[b]=1;path.push(b);cur=b;}
+  const cost=(p,i)=>i<0?S[p[0]]:i>=p.length-1?E[p[p.length-1]]:D[p[i]][p[i+1]];
+  /* 2-opt（はしは start と end に つながる） */let better=true,it=0;
+  while(better&&it++<60){better=false;for(let i=0;i<n-1;i++)for(let j=i+1;j<n;j++){const a=i===0?S[path[i]]:D[path[i-1]][path[i]],b=j===n-1?E[path[j]]:D[path[j]][path[j+1]];
+      const a2=i===0?S[path[j]]:D[path[i-1]][path[j]],b2=j===n-1?E[path[i]]:D[path[i]][path[j+1]];
+      if(a2+b2<a+b-1e-9){for(let x=i,y=j;x<y;x++,y--){const t=path[x];path[x]=path[y];path[y]=t;}better=true;}}}
+  return path.map(i=>ids[i]);}
+
+/* ---- 指紋の 保存（IndexedDB 'yakko-sig'。衣装の 絵の ファイル名ごと。ゲームの セーブとは べつ） ---- */
+const MySigDB={p:null,open(){if(!this.p)this.p=new Promise(res=>{try{const r=indexedDB.open('yakko-sig',1);r.onupgradeneeded=()=>{try{r.result.createObjectStore('s');}catch(e){}};r.onsuccess=()=>res(r.result);r.onerror=()=>res(null);r.onblocked=()=>res(null);}catch(e){res(null);}});return this.p;},
+  async get(k){const db=await this.open();if(!db)return null;return new Promise(res=>{try{const q=db.transaction('s').objectStore('s').get(k);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null);}catch(e){res(null);}});},
+  async put(k,v){const db=await this.open();if(!db)return;return new Promise(res=>{try{const t=db.transaction('s','readwrite');t.objectStore('s').put(v,k);t.oncomplete=()=>res();t.onerror=()=>res();t.onabort=()=>res();}catch(e){res();}});}};
+const MY_SIGC=new Map();
+function myAtlasOf(id){return/^base_/.test(id)?ATLAS.yasuko.bases[id.slice(5)]:ATLAS.yasuko.costumes[id];}
+function myIdName(id){if(/^base_/.test(id))return'素体・'+(BASE_NAME[id.slice(5)]||id.slice(5));const c=CMAP[id];return c?c.name.replace('\n',''):id;}
+/* 衣装の 8方向の 指紋（はじめの 1回だけ 絵を ひらいて つくる。大きな 絵は すぐ はなす＝メモリを つかいすぎない） */
+async function myCellSigs(id){const a=myAtlasOf(id);if(!a||!a.file)return null;const key=a.file+'#'+MY_SIG_VER;let v=MY_SIGC.get(key);if(v)return v;
+  v=await MySigDB.get(key);
+  if(!v){const src=ASSETS[a.file]||(BASE+a.file),im=new Image();im.decoding='async';
+    const ok=await new Promise(res=>{im.onload=()=>res(true);im.onerror=()=>res(false);im.src=src;});if(!ok||!im.naturalWidth)return null;
+    const r=im.naturalWidth/(a.cw*a.cols),cw=a.cw*r,ch=a.ch*r,k=Math.min(1,240/ch),W=Math.max(1,Math.round(cw*k)),H=Math.max(1,Math.round(ch*k));
+    const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';v=[];
+    for(let d=0;d<Math.min(8,a.n||8);d++){x.clearRect(0,0,W,H);x.drawImage(im,(d%a.cols)*cw,Math.floor(d/a.cols)*ch,cw,ch,0,0,W,H);v.push(mySigOf(W,H,x.getImageData(0,0,W,H).data));}
+    c.width=1;im.src='';await MySigDB.put(key,v);}
+  MY_SIGC.set(key,v);return v;}
+/* くらべる 相手: いまの 衣装（けした ものは のぞく・元の衣装・実装ずみ・とりこみ）と 素体 */
+function myDupIds(){return[...COSTUMES.map(c=>c.id),...MY_COSTUMES.map(c=>c.id),...Object.keys(ATLAS.yasuko.bases).map(k=>'base_'+k)].filter((id,i,a)=>a.indexOf(id)===i&&myAtlasOf(id));}
+async function myAllSigs(progress){const ids=myDupIds(),out=new Map();let miss=0;for(const id of ids){const a=myAtlasOf(id);if(!MY_SIGC.has(a.file+'#'+MY_SIG_VER))miss++;}
+  let k=0;for(const id of ids){if(progress&&miss>3)progress(k/ids.length,miss);const v=await myCellSigs(id);if(v)out.set(id,v);k++;if(k%6===0)await new Promise(r=>setTimeout(r,0));}return out;}
+/* とりこむ 人物の 指紋（高さ 240 まで 小さく・左右反転も） */
+function myFigSigs(f){if(!f||!f.data||!f.w||!f.h)return null;const c=document.createElement('canvas');c.width=f.w;c.height=f.h;c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(f.data),f.w,f.h),0,0);
+  const k=Math.min(1,240/f.h),W=Math.max(1,Math.round(f.w*k)),H=Math.max(1,Math.round(f.h*k)),d=document.createElement('canvas');d.width=W;d.height=H;const x=d.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';
+  x.drawImage(c,0,0,W,H);const a=mySigOf(W,H,x.getImageData(0,0,W,H).data);x.clearRect(0,0,W,H);x.save();x.translate(W,0);x.scale(-1,1);x.drawImage(c,0,0,W,H);x.restore();const b=mySigOf(W,H,x.getImageData(0,0,W,H).data);
+  c.width=1;d.width=1;return a&&b?[a,b]:null;}
+function myFigSetDist(A,B){const best=A.map(p=>{let m=1;for(const q of B)for(const s of p){const v=mySigDupDist(s,q[0]);if(v<m)m=v;}return m;}).sort((a,b)=>a-b);return best.length?(best[0]+(best[1]??best[0]))/2:1;}
+async function myDupFind(fs,excl,progress){const all=await myAllSigs(progress);const out=[];for(const [id,S] of all){if(id===excl)continue;const d=mySigImportDist(fs,S);if(d<MY_DUP_NEAR)out.push({id,d});}
+  out.sort((a,b)=>a.d-b.d);return out.slice(0,3);}
+function myDupWord(d){return d<MY_DUP_SAME?'ほぼ同じ絵':'よく にている';}
+function myDupThumb(id,size){const cv=document.createElement('canvas');cv.width=size*2;cv.height=Math.round(size*2*415/391);cv.style.width=size+'px';cv.style.height=Math.round(size*415/391)+'px';
+  const a=myAtlasOf(id);if(a){const im=new Image();im.onload=()=>{const r=im.naturalWidth/(a.cw*a.cols),x=cv.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(im,0,0,a.cw*r,a.ch*r,0,0,cv.width,cv.height);im.src='';};im.src=ASSETS[a.file]||(BASE+a.file);}return cv;}
+function myDupBox(dups,lead){const box=document.createElement('div');box.className='myDup';const h=document.createElement('div');h.className='hd';h.innerHTML=lead||'⚠ にている 衣装が あります';box.appendChild(h);
+  for(const m of dups){const r=document.createElement('div');r.className='it';if(m.batch!=null){r.textContent=`この 一覧の ${m.batch+1}.『${MB&&MB.groups[m.batch]?MB.groups[m.batch].name:''}』と ${myDupWord(m.d)}`;}
+    else{r.appendChild(myDupThumb(m.id,34));const t=document.createElement('span');const no=viewerArtNumber(m.id);t.textContent=`${no!=null?'No.'+no+' ':''}『${myIdName(m.id)}』と ${myDupWord(m.d)}`;r.appendChild(t);}box.appendChild(r);}
+  return box;}
+/* 一括: 衣装ごとに しらべる（すでに ある 衣装・この 一覧の 前の 衣装） */
+async function myBatchDupScan(){try{const t0=Date.now();
+    for(let gi=0;gi<MB.groups.length;gi++){const g=MB.groups[gi];myBusy(true,`にている 衣装を さがしています ${gi+1}/${MB.groups.length}`,gi/MB.groups.length);await new Promise(r=>setTimeout(r,0));
+      const figs=[];for(const m of g.members){const f=MB.files[m.file];for(const fg of (f.res&&f.res.figs||[]))if(fg)figs.push(fg);}
+      g._fs=figs.slice(0,16).map(myFigSigs).filter(Boolean);
+      g.dups=await myDupFind(g._fs,null,(p,miss)=>myBusy(true,`にている 衣装を しらべる 準備（はじめの 1回だけ）${Math.round(p*100)}%`,p));
+      for(let j=0;j<gi;j++){const h=MB.groups[j];if(!h._fs||!h._fs.length||!g._fs.length)continue;const d=myFigSetDist(g._fs,h._fs);if(d<MY_DUP_NEAR)g.dups.push({batch:j,d});}
+      g.dups.sort((a,b)=>a.d-b.d);}
+    myBusy(false);console.log('dup scan ms',Date.now()-t0);}
+  catch(e){console.error(e);myBusy(false);}}
+/* 確認画面: いまの 絵で しらべて 上に 出す */
+async function myDupReview(){if(!MI||!MI.figs)return;const old=$('mcDup');if(old)old.remove();const key=MI.figs.length+':'+MI.figs.map(f=>f.w+'x'+f.h).join(',');
+  if(MI.dupKey!==key){MI.dupKey=key;MI.dups=null;const mi=MI;const fs=MI.figs.slice(0,16).map(myFigSigs).filter(Boolean);
+    const r=await myDupFind(fs,mi.editId,(p)=>myBusy(true,`にている 衣装を しらべる 準備（はじめの 1回だけ）${Math.round(p*100)}%`,p));myBusy(false);if(MI!==mi)return;
+    if(MB&&mi.batch){const g=MB.groups[mi.batch.gi];for(let j=0;j<MB.groups.length;j++){const h=MB.groups[j];if(j===mi.batch.gi||!h._fs||!h._fs.length||h.status==='done')continue;const d=myFigSetDist(fs,h._fs);if(d<MY_DUP_NEAR&&j<mi.batch.gi)r.push({batch:j,d});}}
+    MI.dups=r;MI.dupOk=false;}
+  if(!MI.dups||!MI.dups.length)return;const box=myDupBox(MI.dups,'⚠ この 衣装は すでに ある 衣装に にています');box.id='mcDup';const tip=document.createElement('div');tip.className='tip';tip.textContent='同じ 衣装なら「この衣装は とばす」か「もどる」。ちがう 衣装なら そのまま くわえて だいじょうぶ です。';box.appendChild(tip);
+  const nm=document.querySelector('#mcWork .mcName');if(nm)nm.after(box);}
+async function myDupConfirm(){if(!MI||!MI.dups||!MI.dups.length||MI.dupOk)return true;const m=MI.dups[0],no=m.batch!=null?null:viewerArtNumber(m.id);
+  const what=m.batch!=null?`この 一覧の ${m.batch+1}.『${myEsc0(MB.groups[m.batch].name)}』`:`${no!=null?'No.'+no+' ':''}『${myEsc0(myIdName(m.id))}』`;
+  const ok=await myAsk(`この 衣装は ${what} と ${myDupWord(m.d)} です。<br>それでも くわえますか？<br><small>あとから 衣装の 並べかえ画面で けすことも できます。</small>`,'それでも くわえる','やめる');if(ok)MI.dupOk=true;return ok;}
+async function myBatchDupAsk(){const n=MB.groups.filter(g=>g.status==='todo'&&g.dups&&g.dups.length).length;if(!n)return false;
+  const k=await myChoose(`にている 衣装が ${n}着 あります（一覧の ⚠）。どうしますか？`,['にている ものは とばして くわえる','にている ものも ぜんぶ くわえる']);if(k<0)return null;return k===0;}
+
+/* ---- 1〜11（基本衣装〜袴）は 固定: うごかせない・けせない ---- */
+const MY_FIXED=['basic','sailor','polka','lace','chiffon','crystal','lolita','princess','gothic','maid','hakama'],MY_FIXED_SET=new Set(MY_FIXED);
+function myOrderIds(){const o=myOrderIds0(),fx=MY_FIXED.filter(id=>o.includes(id));return[...fx,...o.filter(id=>!MY_FIXED_SET.has(id))];}
+function myBareBefore(){const L=myLayout();return!!(L&&L.bare==='beforeGoddess');}
+function myWithBare(list){if(!secret2Open())return list;if(myBareBefore()){const g=list.findIndex(c=>c&&c.id==='goddess');if(g>=0)return[...list.slice(0,g),BARE,...list.slice(g)];}return[...list,BARE];}
+
+/* ---- にている 順に 自動で 並べる（パラパラまんが）・削除候補 ---- */
+let MY_CAND=new Map(),MY_CAND_ONLY=false;
+async function myCandScan(){const all=await myAllSigs((p)=>myBusy(true,`衣装を くらべる 準備（はじめの 1回だけ）${Math.round(p*100)}%`,p));myBusy(true,'にている 衣装を さがしています',0.95);await new Promise(r=>setTimeout(r,0));
+  const ids=myOrderIds().filter(id=>all.has(id)),pos=new Map(ids.map((id,i)=>[id,i])),cand=new Map();
+  for(let i=0;i<ids.length;i++)for(let j=i+1;j<ids.length;j++){const d=mySigPairDist(all.get(ids[i]),all.get(ids[j]));if(d<MY_DUP_PAIR){const late=ids[j],early=ids[i];
+      if(MY_FIXED_SET.has(late)||late==='goddess')continue;const c=cand.get(late);if(!c||d<c.d)cand.set(late,{with:early,d});}}
+  MY_CAND=cand;myBusy(false);return cand;}
+async function myAutoOrder(){try{const all=await myAllSigs((p)=>myBusy(true,`衣装を くらべる 準備（はじめの 1回だけ）${Math.round(p*100)}%`,p));myBusy(true,'にている 順に ならべています',0.9);await new Promise(r=>setTimeout(r,30));
+    const st=myOrderState(),ids=st.ids;const front=id=>all.get(id)&&all.get(id)[0];
+    const mid=ids.filter(id=>!MY_FIXED_SET.has(id)&&id!=='goddess'&&front(id)),rest=ids.filter(id=>!MY_FIXED_SET.has(id)&&id!=='goddess'&&!front(id));
+    const sig={};mid.forEach(id=>sig[id]=front(id));const last=MY_FIXED.filter(id=>ids.includes(id)).pop()||'basic';
+    const start=front(last)||front(mid[0]),end=front('base_B')||null;
+    const path=myChain(mid,sig,start,end);
+    const order=[...MY_FIXED.filter(id=>ids.includes(id)),...path,...rest,...(ids.includes('goddess')?['goddess']:[])];
+    mySaveLayoutDraft(order,st.s2,{bare:'beforeGoddess'});await myCandScan();myBusy(false);myRenderOrder();
+    toast(`にている 順に ならべました（1〜11は そのまま・素体の あとに 女神様）。<br><small>もどすときは「公開中の 並びに もどす」</small>`,4);}
+  catch(e){console.error(e);myBusy(false);toast('ならべられませんでした<br><small>'+String(e&&e.message||e).slice(0,80)+'</small>',5);}}
+function myRenderOrder(){myRenderOrder0();const list=$('moList');
+  list.querySelectorAll('.moRow').forEach(row=>{const id=row.dataset.id;
+    if(MY_FIXED_SET.has(id)){row.classList.add('fixed');const d=row.querySelector('.del');if(d)d.remove();const nm=row.querySelector('.nm small');if(nm)nm.insertAdjacentHTML('beforeend','・固定');
+      row.onclick=()=>{toast('1〜11番（基本衣装〜袴）は 固定です。うごかせません',2.5);};}
+    const c=MY_CAND.get(id);if(c){row.classList.add('cand');const b=document.createElement('span');b.className='candB';const no=viewerArtNumber(c.with);b.textContent=`にている：${no!=null?'No.'+no:''}『${myIdName(c.with).slice(0,10)}』`;
+      const nm=row.querySelector('.nm');if(nm)nm.appendChild(b);}
+    else if(MY_CAND_ONLY&&!MY_FIXED_SET.has(id))row.style.display='none';
+    if(MY_CAND_ONLY&&MY_FIXED_SET.has(id))row.style.display='none';});
+  /* 素体シリーズ（第2のひみつ）の 位置 */
+  const bare=document.createElement('div');bare.className='moRow bareRow';bare.innerHTML=`<span class="n">素</span><span class="nm">素体シリーズ（8まい）<small>第2のひみつ・${myBareBefore()?'女神様の 前':'いちばん 最後'}</small></span>`;
+  const tb=document.createElement('button');tb.className='btn sub del';tb.textContent=myBareBefore()?'最後へ':'女神様の 前へ';tb.onclick=e=>{e.stopPropagation();const st=myOrderState();mySaveLayoutDraft(st.ids,st.s2,{bare:myBareBefore()?null:'beforeGoddess'});myRenderOrder();};bare.appendChild(tb);
+  const gRow=list.querySelector('.moRow[data-id="goddess"]');if(myBareBefore()&&gRow)gRow.before(bare);else list.appendChild(bare);if(MY_CAND_ONLY)bare.style.display='none';
+  const info=$('moCandInfo');if(info){info.innerHTML=MY_CAND.size?`削除候補（ほかの 衣装と よく にている）: <b>${MY_CAND.size}着</b> <button class="btn sub moSmall" id="moCandOnly">${MY_CAND_ONLY?'ぜんぶ 表示':'候補だけ 表示'}</button>`:'';const b=$('moCandOnly');if(b)b.onclick=()=>{MY_CAND_ONLY=!MY_CAND_ONLY;myRenderOrder();};}}
+
+$('mcSave').onclick=async()=>{if(!MI||!MI.frames)return;if(!await myDupConfirm())return;const tid=MI.editId&&myIsTarget(MI.editId)?MI.editId:null,nm=($('mcName').value||'').trim().slice(0,20);if(tid&&nm&&nm!==myPlainName(CMAP[tid]))mySetName(tid,nm);return myV010Save();};
+$('moAuto').onclick=async()=>{if(!await myAsk('にている 絵柄（顔・頭身・髪・服）の 順に 自動で ならべますか？<br><small>1〜11番は そのまま。そのあと にている 衣装が パラパラまんがの ように つづき、素体シリーズの あとに 女神様が 最後に なります。ほぼ同じ 衣装には「にている」（削除候補）が つきます。「公開中の 並びに もどす」で もとに もどせます。</small>','ならべる','やめる'))return;await myAutoOrder();};
+$('moCand').onclick=async()=>{try{const c=await myCandScan();myRenderOrder();toast(c.size?`よく にている 衣装が ${c.size}着 ありました（オレンジの わく）。けすかどうかは 1着ずつ えらんでください`:'よく にている 衣装は ありませんでした',4);}catch(e){console.error(e);myBusy(false);}};
+(function(){const st=document.createElement('style');st.id='v012-my';st.textContent=`
+.myDup{border:2px solid #e08a3a;background:#fff4e6;border-radius:10px;padding:6px 8px;margin:6px 0;text-align:left;color:#6a3a10;font-size:14px}
+.myDup .hd{font-weight:bold;color:#b3541e;margin-bottom:2px}.myDup .it{display:flex;align-items:center;gap:6px;margin:3px 0}.myDup .it canvas{flex:none;background:#fff;border-radius:6px;border:1px solid #ecd2a8}
+.myDup .tip{font-size:12px;color:#7a5a3a;margin-top:2px}
+.moRow.fixed{background:#f3efe6;border-style:dashed}.moRow.cand{border-color:#e08a3a;background:#fff6ec}
+.moRow .candB{display:block;font-size:12px;color:#b3541e;font-weight:bold}
+.moRow.bareRow{background:#f1ecf8;border-style:dotted}
+#moCandInfo{font-size:14px;color:#8a4a1e;margin:2px 0 4px}
+`;document.head.appendChild(st);})();
+
+/* ============ v0.13 どの 衣装でも「なまえ」「絵を なおす・さしかえ」・一覧から なおす ============
+   - なまえ: 元の衣装・実装ずみ衣装の 名前を かえる（LAYOUT_OVERRIDE.names。この端末では すぐ、「実装」で 次の版に）
+   - 絵を なおす・さしかえ: 元の絵が この端末に あれば 向きなどを なおす／べつの 絵（高画質など）を えらんで さしかえる。
+     この端末では すぐ 入れかわり、「実装」すると 次の版の 絵が 入れかわる（元の衣装は 古い 絵が ファイルから ぬける）。
+     しくみ: MyStore に その衣装の ID で 記録（rev が いまより 大きい ものが さしかえ）。実装ずみ衣装は BUILTIN_MY の 項目と 絵を その場で 入れかえ、
+     元の衣装は BUILTIN_MY に {id, art:true, file, title, ratio, viewBox} を たして 絵を かえる（能力・名前・条件は そのまま）。 */
+const MY_NAME0=new Map(COSTUMES.map(c=>[c.id,c.name]));
+function myBuiltinEntry(id){return(Array.isArray(BUILTIN_MY)?BUILTIN_MY:[]).find(e=>e&&e.id===id)||null;}
+function myDefName(id){if(MY_NAME0.has(id))return MY_NAME0.get(id);const e=myBuiltinEntry(id);return e&&!e.art?String(e.name||'衣装').slice(0,24):null;}
+function myIsTarget(id){return MY_ORIG.has(id)||!!myBuiltinEntry(id);}
+function myCurRev(id){const e=myBuiltinEntry(id);if(e){const m=/_r(\d+)\.png$/.exec(e.file||'');return m?+m[1]:1;}return MY_ORIG.has(id)?1:0;}
+const myPlainName=c=>String(c&&c.name||'').replace(/\n/g,'');
+/* ---- 名前 ---- */
+function myApplyNames(){const L=myLayout(),N=L&&L.names||{};for(const c of [...COSTUMES,...MY_COSTUMES]){if(!c||!myIsTarget(c.id))continue;const d=myDefName(c.id);if(d==null)continue;
+    const v=typeof N[c.id]==='string'?N[c.id].trim().slice(0,20):'';c.name=v||d;}}
+function applyCostumeLayout(){applyCostumeLayout0();myApplyNames();}
+function mySetName(id,name){const st=myOrderState(),L=myLayout()||{},N={...(L.names||{})};const v=String(name||'').trim().slice(0,20);if(!v||v===myPlainName({name:myDefName(id)}))delete N[id];else N[id]=v;
+  mySaveLayoutDraft(st.ids,st.s2,{names:N});}
+function myPrompt(title,val){return new Promise(res=>{const d=document.createElement('div');d.id='mcAsk';d.className='top';
+  d.innerHTML=`<div class="box"><div class="msg">${title}</div><input id="mcPromptIn" maxlength="20" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"><button class="btn" id="mcPromptOk">きめる</button><button class="btn sub" id="mcPromptNo">やめる</button></div>`;
+  document.body.appendChild(d);const inp=$('mcPromptIn');inp.value=val||'';const done=v=>{d.remove();res(v);};
+  $('mcPromptOk').onclick=()=>done(inp.value.trim().slice(0,20));$('mcPromptNo').onclick=()=>done(null);
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('mcPromptOk').click();}});setTimeout(()=>{try{inp.focus();}catch(e){}},60);});}
+/* ---- 絵の さしかえ ---- */
+const MY_ART=new Map(),MY_ART_BASE=new Map();
+function myThumbHide(id,on){const o=ATLAS.thumbs&&ATLAS.thumbs.order;if(!Array.isArray(o))return;const i=o.indexOf(on?id:'~'+id);if(i>=0)o[i]=on?'~'+id:id;}
+function myThumbHidden(id){const o=ATLAS.thumbs&&ATLAS.thumbs.order;return Array.isArray(o)&&o.includes('~'+id);}
+function myArtApply(id,info){const c=CMAP[id]||(MY_STASH.get(id)||{}).c;
+  if(!MY_ART_BASE.has(id))MY_ART_BASE.set(id,{atlas:ATLAS.yasuko.costumes[id],title:TITLE_FRONT[id],ward:WARD_FRONT_TITLE_IDS.has(id),col:c&&c.col,trail:c&&c.trail,thumb:myThumbHidden(id)});
+  ATLAS.yasuko.costumes[id]={file:info.file,cw:391,ch:415,cols:4,n:8,foot:[196,408],mine:true,builtin:!!(c&&c.builtin)};
+  if(info.ratio>1)HIRES_YASUKO[info.file]=info.ratio;if(Array.isArray(info.viewBox)&&info.viewBox.length===4)Y_VIEW_BOX[info.file]=info.viewBox;
+  TITLE_FRONT[id]=info.title;WARD_FRONT_TITLE_IDS.add(id);myThumbHide(id,true);
+  if(c&&c.mine&&info.col){c.col=info.col;c.trail=info.trail||c.trail;}
+  spriteCache.clear();bboxCache.clear();iconCache.clear();}
+function myBuiltArt(e){/* 公開中の版で さしかえた 元の衣装 */if(!MY_ORIG.has(e.id))return;myArtApply(e.id,{file:e.file,title:e.title,ratio:e.ratio,viewBox:e.viewBox});MY_ART_BASE.delete(e.id);}
+function myArtOverride(rec){const id=rec.id,fs=myCostumeFiles(rec),toUrl=b=>URL.createObjectURL(b instanceof Blob?b:new Blob([b.buf],{type:b.type||'image/png'}));
+  const old=myUrls.get('art:'+id);if(old){old.slice(0,2).forEach(u=>{try{URL.revokeObjectURL(u);}catch(e){}});[old[2],old[3]].forEach(f=>{delete ASSETS[f];delete images[f];});}
+  const u1=toUrl(rec.sheet),u2=toUrl(rec.title);ASSETS[fs.file]=u1;ASSETS[fs.title]=u2;myUrls.set('art:'+id,[u1,u2,fs.file,fs.title]);
+  myArtApply(id,{file:fs.file,title:fs.title,ratio:rec.ratio,viewBox:rec.viewBox,col:rec.col,trail:rec.trail});MY_ART.set(id,{rev:rec.rev,name:rec.name});}
+function myArtRevert(id){const b=MY_ART_BASE.get(id),u=myUrls.get('art:'+id);
+  if(u){u.slice(0,2).forEach(x=>{try{URL.revokeObjectURL(x);}catch(e){}});[u[2],u[3]].forEach(f=>{delete ASSETS[f];delete images[f];delete HIRES_YASUKO[f];delete Y_VIEW_BOX[f];});myUrls.delete('art:'+id);}
+  if(b){const c=CMAP[id];ATLAS.yasuko.costumes[id]=b.atlas;if(b.title)TITLE_FRONT[id]=b.title;else delete TITLE_FRONT[id];if(!b.ward)WARD_FRONT_TITLE_IDS.delete(id);myThumbHide(id,b.thumb);if(c&&c.mine){c.col=b.col;c.trail=b.trail;}}
+  MY_ART.delete(id);MY_ART_BASE.delete(id);spriteCache.clear();bboxCache.clear();iconCache.clear();}
+/* 衣装えらび: 元の衣装・実装ずみ衣装にも「なまえ」「絵を なおす・さしかえ」 */
+function myWardExtras(id){myWardExtras0(id);const c=CMAP[id];if(!c||c===BARE||c.special||(c.mine&&!c.builtin)||!myIsTarget(id))return;
+  const box=document.createElement('div');box.className='myWardBtns';box.innerHTML='<button class="btn sub small" id="myWardName">なまえ</button><button class="btn sub small" id="myWardArt">絵を なおす・さしかえ</button>'+(MY_ART.has(id)?'<button class="btn warn small" id="myWardArtUndo">さしかえを やめる</button>':'');
+  const wi=$('wardInfo'),anchor=[...wi.querySelectorAll('.myWardBtns')].pop()||wi.querySelector('.wardSummary');if(anchor)anchor.after(box);else wi.prepend(box);
+  $('myWardName').onclick=async()=>{const v=await myPrompt(`『${myEsc0(myPlainName(c))}』の あたらしい 名前<br><small>からに すると もとの 名前に もどります</small>`,myPlainName(c));if(v===null)return;mySetName(id,v);toast('名前を かえました（「実装」すると 次の版にも 入ります）',3);myWardReopen(id);};
+  $('myWardArt').onclick=()=>myOpenArtEdit(id);
+  if($('myWardArtUndo'))$('myWardArtUndo').onclick=async()=>{if(!await myAsk(`『${myEsc0(myPlainName(c))}』の さしかえを やめて、いまの版の 絵に もどしますか？<br><small>この端末の さしかえた 絵は けします</small>`,'もどす','やめる'))return;
+    await MyStore.del(id);myArtRevert(id);toast('もとの 絵に もどしました',2.5);myWardReopen(id);};}
+function myWardReopen(id){const from=typeof wardFrom!=='undefined'?wardFrom:'title';openWard(from);if(ORDERED_COSTUMES().some(c=>c.id===id))selectWard(id);}
+async function myOpenArtEdit(id){const c=CMAP[id];if(!c)return;const rec=await MyStore.get(id);const has=!!(rec&&rec.sources&&rec.sources.length&&(rec.rev||1)>=myCurRev(id));
+  const opts=[],acts=[];if(has){opts.push('いまの 絵の 向きなどを なおす');acts.push(()=>openMyImport({from:wardFrom,edit:id}));}
+  opts.push('べつの 絵に さしかえる（あたらしく えらぶ）');acts.push(()=>myStartReplace(id,rec));
+  const k=await myChoose(`『${myEsc0(myPlainName(c))}』の 絵を どうしますか？<br><small>${has?'':'この 端末には この 衣装の 元の絵が ないので、元の絵か あたらしい 絵（高画質など）を えらんでください。'}この端末では すぐ 入れかわり、「実装」すると 次の版の 絵が 入れかわります（能力・名前は そのまま）。</small>`,opts);if(k<0)return;acts[k]();}
+function myStartReplace(id,rec){const from=typeof wardFrom!=='undefined'?wardFrom:'title';openMyImport({from});MI.editId=id;MI.rev=Math.max(myCurRev(id),rec&&rec.rev||0)+1;MI.name=myPlainName(CMAP[id]);MI.replace=true;$('mcName').value=MI.name;
+  const p=$('mcIntro').querySelector('p');if(p)p.innerHTML=`<b>『${myEsc0(MI.name)}』の あたらしい 絵</b>を えらんでください（8方向の 絵・高画質の 立ち絵など。何枚でも）。<br>能力・名前・条件は そのままで 絵だけ 入れかわります。`;
+  myFile.value='';try{myFile.click();}catch(e){}}
+/* 実装: さしかえの 準備（実装ずみ衣装は その場で 入れかえ、元の衣装は 絵を たす＋古い 絵を ぬく） */
+async function myArtPrep(ids,ver,enc){const out={ids:new Set(),repl:new Map(),upd:new Map(),add:[],origFiles:[],names:[]};const del=myDeletedIds();
+  for(const id of ids){if(!MY_ART.has(id)||del.has(id))continue;const rec=await MyStore.get(id);if(!rec||!rec.sheet||!rec.title||(rec.rev||1)<=myCurRev(id))continue;
+    const fs=myCostumeFiles(rec),a=await myDataUrl(rec.sheet.buf,rec.sheet.type),b=await myDataUrl(rec.title.buf,rec.title.type);
+    const bytes=enc.encode('<script>Object.assign(window.__ASSETS,{'+JSON.stringify(fs.file)+':'+JSON.stringify(a)+','+JSON.stringify(fs.title)+':'+JSON.stringify(b)+'});<\/script>\n');
+    const e=myBuiltinEntry(id);out.ids.add(id);out.names.push(myPlainName(CMAP[id]));
+    if(e){out.repl.set(id,{bytes});out.upd.set(id,e.art?{...e,file:fs.file,title:fs.title,ratio:rec.ratio||1,viewBox:rec.viewBox||[0,0,391,415],upd:ver}
+        :{...e,file:fs.file,title:fs.title,ratio:rec.ratio||1,viewBox:rec.viewBox||[0,0,391,415],col:rec.col||e.col,trail:rec.trail||e.trail,upd:ver});}
+    else if(MY_ORIG.has(id)){out.add.push({bytes,entry:{id,art:true,file:fs.file,title:fs.title,ratio:rec.ratio||1,viewBox:rec.viewBox||[0,0,391,415],since:ver}});out.origFiles.push(...MY_ORIG.get(id).files);}}
+  return out;}
+function myImplArtRows(){const list=$('miList');for(const id of MY_ART.keys()){const c=CMAP[id];if(!c)continue;const lb=document.createElement('label');lb.className='art';const cb=document.createElement('input');cb.type='checkbox';cb.checked=true;cb.dataset.id=id;
+    const cv=document.createElement('canvas');cv.width=104;cv.height=112;const f=yFrame(id,0);loadImg(f.file).then(()=>{const x=cv.getContext('2d');x.imageSmoothingQuality='high';drawYasukoDetail(x,f,0,0,104,112);});
+    const nm=document.createElement('span');nm.textContent=myPlainName(c);const n=document.createElement('span');n.className='no';const no=viewerArtNumber(id);n.textContent=`${no!=null?'No.'+no+'・':''}絵を さしかえ`;lb.append(cb,cv,nm,n);list.appendChild(lb);}}
+/* ---- 一括の 一覧: くわえた 衣装も タップで なおせる ---- */
+async function myBatchEditDone(gi){const g=MB.groups[gi];if(!g||!g.savedId)return;MB.cur=gi;MI=myNewSession(MB.from);MI.batch={gi,edit:true};
+  showOnly('scrMyCos');$('mcBatch').classList.add('hidden');$('mcIntro').classList.add('hidden');$('mcName').value='';await myLoadForEdit(g.savedId);}
+/* ============ v0.13 切りぬきを なおす（もとに もどすペン・けすペン） ============
+   白い服が 白い背景と まちがえられて すけた ところ などを「もとに もどす」で なぞると 元の絵の 色が そのまま もどる。
+   よけいに のこった 背景は「けす」で なぞる。描きなおしは しない（元の絵の 画素を もどす／透明に するだけ）。
+   なぞった 線は 元の絵の 座標で 記録（sources[].touch = {w, list:[{m:'r'|'e', r, c:[x,y], p:[x,y,...]}]}）。
+   c は なおした 人物の 枠の まんなか（しらべなおして 人物の 番号が かわっても その人物に かかる）。 */
+const MT_SIZES=[12,26,50],MT_SIZE_NAME=['ほそい','ふつう','ふとい'],MT_BGS=['#2f7d3a','#1d1d26','#ffffff','checker'],MT_BG_NAME=['緑','黒','白','市松'];
+let MT=null;
+function myTouchOrig(f){const s=MI&&MI.sources[f.src];if(!s||!s.res)return null;return f.idx==='p'?s.res.portrait:((s.res.figs||[])[f.idx]||null);}
+function myTouchNorm(s){const t=s&&s.touch;if(!t||!Array.isArray(t.list)||!t.list.length){if(s)s.touch=null;return;}if(!s.img||!t.w||t.w===s.img.w)return;
+  const k=s.img.w/t.w;t.list=t.list.map(st=>({m:st.m,r:st.r*k,c:st.c?[st.c[0]*k,st.c[1]*k]:null,p:st.p.map(v=>v*k)}));t.w=s.img.w;}
+function myTouchMine(st,f){const b=f.box;if(!b||!st.c)return true;const x=st.c[0],y=st.c[1];return x>=b[0]&&x<=b[2]&&y>=b[1]&&y<=b[3];}
+function myTouchVR(o,s){const m=Math.round(Math.max(o.w,o.h)*0.08)+8,x=Math.max(0,o.ox-m),y=Math.max(0,o.oy-m);return{x,y,w:Math.min(s.img.w,o.ox+o.w+m)-x,h:Math.min(s.img.h,o.oy+o.h+m)-y};}
+/* 線の 1区間: D=いまの絵 P=線を ひく前の絵 C=この線の 濃さ（0〜255）。座標は 元の絵の 画素 */
+function myTouchSeg(D,P,C,rx,ry,rw,rh,S,SW,SH,er,r,ax,ay,bx,by){
+  const x0=Math.max(rx,Math.floor(Math.min(ax,bx)-r-1)),x1=Math.min(rx+rw-1,Math.ceil(Math.max(ax,bx)+r+1)),y0=Math.max(ry,Math.floor(Math.min(ay,by)-r-1)),y1=Math.min(ry+rh-1,Math.ceil(Math.max(ay,by)+r+1));
+  if(x0>x1||y0>y1)return null;const dx=bx-ax,dy=by-ay,L2=dx*dx+dy*dy;
+  for(let Y=y0;Y<=y1;Y++){const py=Y+0.5;for(let X=x0;X<=x1;X++){const px=X+0.5;let t=L2>0?((px-ax)*dx+(py-ay)*dy)/L2:0;t=t<0?0:t>1?1:t;
+      const qx=ax+t*dx-px,qy=ay+t*dy-py;let c=r-Math.sqrt(qx*qx+qy*qy)+0.5;if(c<=0)continue;if(c>1)c=1;const c8=Math.round(c*255),i=(Y-ry)*rw+(X-rx);if(c8<=C[i])continue;C[i]=c8;c=c8/255;
+      const o=i*4,pa=P[o+3]/255;
+      if(er){D[o]=P[o];D[o+1]=P[o+1];D[o+2]=P[o+2];D[o+3]=Math.round(pa*(1-c)*255);continue;}
+      const so=(Y*SW+X)*4,sa=(X<SW&&Y<SH?S[so+3]/255:0)*c,oa=sa+pa*(1-sa);if(oa<=0)continue;const kp=pa*(1-sa);
+      D[o]=(S[so]*sa+P[o]*kp)/oa;D[o+1]=(S[so+1]*sa+P[o+1]*kp)/oa;D[o+2]=(S[so+2]*sa+P[o+2]*kp)/oa;D[o+3]=Math.round(oa*255);}}
+  return[x0,y0,x1,y1];}
+function myTouchStroke(D,P,C,rx,ry,rw,rh,S,SW,SH,st){const p=st.p,er=st.m==='e';P.set(D);C.fill(0);if(p.length<2)return;
+  if(p.length<4){myTouchSeg(D,P,C,rx,ry,rw,rh,S,SW,SH,er,st.r,p[0],p[1],p[0],p[1]);return;}
+  for(let i=2;i+1<p.length;i+=2)myTouchSeg(D,P,C,rx,ry,rw,rh,S,SW,SH,er,st.r,p[i-2],p[i-1],p[i],p[i+1]);}
+/* 元の 人物（切りぬいた まま）を VR の 大きさに おく */
+function myTouchBase(o,vr){const d=new Uint8ClampedArray(vr.w*vr.h*4);for(let y=0;y<o.h;y++){const ty=o.oy+y-vr.y;if(ty<0||ty>=vr.h)continue;
+    const sx0=Math.max(0,vr.x-o.ox),sx1=Math.min(o.w,vr.x+vr.w-o.ox);if(sx1<=sx0)continue;d.set(o.data.subarray((y*o.w+sx0)*4,(y*o.w+sx1)*4),(ty*vr.w+(o.ox+sx0-vr.x))*4);}return d;}
+/* なおしを かけた 人物を つくる（なおしが なければ 元の まま） */
+function myTouchBuild(f){const o=myTouchOrig(f),s=MI.sources[f.src];if(!o||!s)return;const list=s.touch&&s.img&&s.img.buf?s.touch.list.filter(st=>myTouchMine(st,f)):[];
+  if(!list.length){if(f.touched){Object.assign(f,{w:o.w,h:o.h,ox:o.ox,oy:o.oy,data:o.data,foot:o.foot,touched:false,canvas:null,mcanvas:null});}return;}
+  const vr=myTouchVR(o,s),D=myTouchBase(o,vr),P=new Uint8ClampedArray(D.length),C=new Uint8Array(vr.w*vr.h),S=new Uint8ClampedArray(s.img.buf);
+  for(const st of list)myTouchStroke(D,P,C,vr.x,vr.y,vr.w,vr.h,S,s.img.w,s.img.h,st);
+  /* 透明な ふちを けずる */
+  let x0=vr.w,y0=vr.h,x1=-1,y1=-1;for(let y=0;y<vr.h;y++){const r=y*vr.w;for(let x=0;x<vr.w;x++)if(D[(r+x)*4+3]>2){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}}
+  if(x1<0){x0=0;y0=0;x1=0;y1=0;}const w=x1-x0+1,h=y1-y0+1,out=new Uint8ClampedArray(w*h*4);for(let y=0;y<h;y++)out.set(D.subarray(((y0+y)*vr.w+x0)*4,((y0+y)*vr.w+x1+1)*4),y*w*4);
+  const g={w,h,ox:vr.x+x0,oy:vr.y+y0,data:out};Object.assign(f,g,{foot:MY_ENG.footCenter(g),touched:true,canvas:null,mcanvas:null});}
+function myCollectFigs(){myCollectFigs0();if(!MI)return;MI.sources.forEach(myTouchNorm);MI.figs.forEach(f=>{if(MI.sources[f.src]&&MI.sources[f.src].touch)myTouchBuild(f);});}
+/* ---- なおす 画面 ---- */
+function myTouchOpen(fi){const f=MI&&MI.figs[fi];if(!f)return;const s=MI.sources[f.src],o=myTouchOrig(f);
+  if(!s||!s.img||!s.img.buf||!o){toast('この絵は ここでは なおせません',3);return;}
+  myTouchNorm(s);const vr=myTouchVR(o,s);if(vr.w*vr.h>9e6){toast('絵が 大きすぎて ここでは なおせません',4);return;}
+  const all=s.touch?s.touch.list:[],list=[],others=[];all.forEach(st=>(myTouchMine(st,f)?list:others).push(st));
+  const ov=document.createElement('div');ov.id='mtOv';ov.innerHTML=`<div class="mtTop"><b>切りぬきを なおす</b><button class="btn sub" id="mtNo">やめる</button><button class="btn" id="mtOk">できた</button></div>
+<div class="mtHint">すけて しまった ところは「🖌 もとに もどす」で なぞる。はみ出た 背景は「🧽 けす」で なぞる。<br>1本指で なぞる・2本指で うごかす／ひろげる</div>
+<div id="mtStage"><canvas id="mtCv"></canvas></div>
+<div class="mtBar"><button class="btn sub mtOn" id="mtR">🖌 もとに もどす</button><button class="btn sub" id="mtE">🧽 けす</button><button class="btn sub" id="mtSz"></button><button class="btn sub" id="mtUndo">↶ ひとつ まえ</button></div>
+<div class="mtBar"><button class="btn sub" id="mtBg"></button><button class="btn sub" id="mtGh"></button><button class="btn sub" id="mtFit">ぜんたい</button><button class="btn sub" id="mtClr">はじめに もどす</button></div>`;
+  document.body.appendChild(ov);
+  const n=vr.w*vr.h,S=new Uint8ClampedArray(s.img.buf),base=myTouchBase(o,vr),img=new ImageData(vr.w,vr.h),gd=new Uint8ClampedArray(n*4);
+  for(let y=0;y<vr.h;y++)gd.set(S.subarray(((vr.y+y)*s.img.w+vr.x)*4,((vr.y+y)*s.img.w+vr.x+vr.w)*4),y*vr.w*4);
+  const oc=document.createElement('canvas');oc.width=vr.w;oc.height=vr.h;const gc=document.createElement('canvas');gc.width=vr.w;gc.height=vr.h;gc.getContext('2d').putImageData(new ImageData(gd,vr.w,vr.h),0,0);
+  const ck=document.createElement('canvas');ck.width=16;ck.height=16;{const x=ck.getContext('2d');x.fillStyle='#d8d8d8';x.fillRect(0,0,16,16);x.fillStyle='#ffffff';x.fillRect(0,0,8,8);x.fillRect(8,8,8,8);}
+  MT={fi,f,s,o,vr,list,others,n0:list.length,changed:false,base,img,P:new Uint8ClampedArray(n*4),C:new Uint8Array(n),S,oc,gc,ck,cv:$('mtCv'),mode:'r',size:1,bg:0,ghost:false,
+    sc:1,tx:0,ty:0,dpr:Math.min(2,window.devicePixelRatio||1),ptrs:new Map(),cur:null,pend:null,gest:null,lock:false,cursor:null,raf:0};
+  MT.ctx=MT.cv.getContext('2d');myTouchRebuild();myTouchSize();myTouchFit();myTouchLabels();
+  const set=(id,fn)=>{$(id).onclick=fn;};
+  set('mtR',()=>{MT.mode='r';myTouchLabels();});set('mtE',()=>{MT.mode='e';myTouchLabels();});
+  set('mtSz',()=>{MT.size=(MT.size+1)%3;myTouchLabels();});set('mtBg',()=>{MT.bg=(MT.bg+1)%MT_BGS.length;myTouchLabels();myTouchPaint();});
+  set('mtGh',()=>{MT.ghost=!MT.ghost;myTouchLabels();myTouchPaint();});set('mtFit',()=>{myTouchFit();myTouchPaint();});
+  set('mtUndo',()=>{if(!MT.list.length){toast('もどす ものが ありません',2);return;}MT.list.pop();MT.changed=true;myTouchRebuild();myTouchPaint();});
+  set('mtClr',async()=>{if(!MT.list.length)return;if(!await myAsk('この絵の なおしを ぜんぶ やめて、自動で 切りぬいた ままに もどしますか？','もどす','やめる'))return;MT.list=[];MT.changed=true;myTouchRebuild();myTouchPaint();});
+  set('mtNo',async()=>{if(MT.changed&&!await myAsk('なおしたところを すてて とじますか？','すてる','つづける'))return;myTouchClose(false);});
+  set('mtOk',()=>myTouchClose(true));
+  const cv=MT.cv;cv.addEventListener('pointerdown',myTouchDown);cv.addEventListener('pointermove',myTouchMove);['pointerup','pointercancel','pointerleave'].forEach(t=>cv.addEventListener(t,myTouchUp));
+  MT.onrs=()=>{myTouchSize();myTouchPaint();};window.addEventListener('resize',MT.onrs);myTouchPaint();}
+function myTouchLabels(){$('mtR').classList.toggle('mtOn',MT.mode==='r');$('mtE').classList.toggle('mtOn',MT.mode==='e');$('mtSz').textContent='ふとさ：'+MT_SIZE_NAME[MT.size];
+  $('mtBg').textContent='うしろの色：'+MT_BG_NAME[MT.bg];$('mtGh').textContent=MT.ghost?'元の絵：うすく 見せる':'元の絵：見せない';}
+function myTouchSize(){const st=$('mtStage'),w=Math.max(10,st.clientWidth),h=Math.max(10,st.clientHeight);MT.cw=w;MT.ch=h;MT.cv.width=Math.round(w*MT.dpr);MT.cv.height=Math.round(h*MT.dpr);}
+function myTouchFit(){const vr=MT.vr,s=Math.min(MT.cw/vr.w,MT.ch/vr.h)*0.96;MT.fit=s;MT.sc=s;MT.tx=(MT.cw-vr.w*s)/2;MT.ty=(MT.ch-vr.h*s)/2;}
+function myTouchRebuild(){const d=MT.img.data,vr=MT.vr;d.set(MT.base);for(const st of MT.list)myTouchStroke(d,MT.P,MT.C,vr.x,vr.y,vr.w,vr.h,MT.S,MT.s.img.w,MT.s.img.h,st);MT.oc.getContext('2d').putImageData(MT.img,0,0);}
+function myTouchPaint(){if(!MT||MT.raf)return;MT.raf=requestAnimationFrame(()=>{if(!MT)return;MT.raf=0;const x=MT.ctx,d=MT.dpr,c=MT.cv;x.setTransform(1,0,0,1,0,0);
+  const bg=MT_BGS[MT.bg];x.fillStyle=bg==='checker'?x.createPattern(MT.ck,'repeat'):bg;x.fillRect(0,0,c.width,c.height);
+  x.setTransform(d*MT.sc,0,0,d*MT.sc,d*MT.tx,d*MT.ty);x.imageSmoothingEnabled=MT.sc<2.5;x.imageSmoothingQuality='high';
+  if(MT.ghost){x.globalAlpha=0.3;x.drawImage(MT.gc,0,0);x.globalAlpha=1;}x.drawImage(MT.oc,0,0);
+  x.setTransform(d,0,0,d,0,0);x.lineWidth=1.5;x.strokeStyle='rgba(255,215,120,.55)';x.setLineDash([5,4]);x.strokeRect(MT.tx,MT.ty,MT.vr.w*MT.sc,MT.vr.h*MT.sc);x.setLineDash([]);
+  if(MT.cursor){x.beginPath();x.arc(MT.cursor[0],MT.cursor[1],MT_SIZES[MT.size]/2,0,Math.PI*2);x.lineWidth=2;x.strokeStyle=MT.mode==='e'?'#ff6b6b':'#ffe08a';x.stroke();}});}
+function myTouchPt(e){const r=MT.cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top];}
+function myTouchSrc(p){return[MT.vr.x+(p[0]-MT.tx)/MT.sc,MT.vr.y+(p[1]-MT.ty)/MT.sc];}
+function myTouchBegin(pts){const b=MT.f.box,r=MT_SIZES[MT.size]/2/MT.sc;MT.cur={m:MT.mode,r:Math.round(r*100)/100,c:b?[(b[0]+b[2])/2,(b[1]+b[3])/2]:null,p:[]};
+  MT.P.set(MT.img.data);MT.C.fill(0);pts.forEach(p=>myTouchAdd(p,true));}
+function myTouchAdd(p,force){const st=MT.cur,q=myTouchSrc(p),L=st.p.length,vr=MT.vr,sw=MT.s.img.w,sh=MT.s.img.h;
+  if(L&&!force){const dx=q[0]-st.p[L-2],dy=q[1]-st.p[L-1];if(dx*dx+dy*dy<Math.max(0.6,st.r*0.25)**2)return;}
+  q[0]=Math.round(q[0]*10)/10;q[1]=Math.round(q[1]*10)/10;st.p.push(q[0],q[1]);
+  const a=L?[st.p[L-2],st.p[L-1]]:q,bb=myTouchSeg(MT.img.data,MT.P,MT.C,vr.x,vr.y,vr.w,vr.h,MT.S,sw,sh,st.m==='e',st.r,a[0],a[1],q[0],q[1]);
+  if(bb)MT.oc.getContext('2d').putImageData(MT.img,0,0,bb[0]-vr.x,bb[1]-vr.y,bb[2]-bb[0]+1,bb[3]-bb[1]+1);}
+function myTouchEnd(){if(MT.cur&&MT.cur.p.length){MT.list.push(MT.cur);MT.changed=true;}MT.cur=null;}
+function myTouchDown(e){if(!MT)return;e.preventDefault();try{MT.cv.setPointerCapture(e.pointerId);}catch(_){}const p=myTouchPt(e);MT.ptrs.set(e.pointerId,p);
+  if(MT.ptrs.size===1&&!MT.lock){MT.pend={t:performance.now(),p0:p,pts:[p]};MT.cursor=p;myTouchPaint();return;}
+  /* 2本目の 指: なぞりかけは やめて うごかす／ひろげる */
+  if(MT.pend)MT.pend=null;if(MT.cur){if(MT.cur.p.length<=4){MT.cur=null;myTouchRebuild();}else myTouchEnd();}
+  MT.cursor=null;MT.lock=true;const ps=[...MT.ptrs.values()];if(ps.length>=2){const[a,b]=ps;MT.gest={d:Math.hypot(a[0]-b[0],a[1]-b[1])||1,m:[(a[0]+b[0])/2,(a[1]+b[1])/2],sc:MT.sc,tx:MT.tx,ty:MT.ty};}myTouchPaint();}
+function myTouchMove(e){if(!MT||!MT.ptrs.has(e.pointerId))return;e.preventDefault();const p=myTouchPt(e);MT.ptrs.set(e.pointerId,p);
+  if(MT.gest&&MT.ptrs.size>=2){const[a,b]=[...MT.ptrs.values()],g=MT.gest,d=Math.hypot(a[0]-b[0],a[1]-b[1])||1,m=[(a[0]+b[0])/2,(a[1]+b[1])/2];
+    const s=Math.max(MT.fit*0.5,Math.min(Math.max(16,MT.fit*4),g.sc*d/g.d)),lx=(g.m[0]-g.tx)/g.sc,ly=(g.m[1]-g.ty)/g.sc;MT.sc=s;MT.tx=m[0]-lx*s;MT.ty=m[1]-ly*s;myTouchPaint();return;}
+  if(MT.lock)return;MT.cursor=p;
+  if(MT.pend){const pd=MT.pend;pd.pts.push(p);if(Math.hypot(p[0]-pd.p0[0],p[1]-pd.p0[1])>6||performance.now()-pd.t>90){MT.pend=null;myTouchBegin(pd.pts);}myTouchPaint();return;}
+  if(MT.cur)myTouchAdd(p);myTouchPaint();}
+function myTouchUp(e){if(!MT||!MT.ptrs.has(e.pointerId))return;MT.ptrs.delete(e.pointerId);
+  if(MT.pend&&MT.ptrs.size===0&&e.type==='pointerup'){const pd=MT.pend;MT.pend=null;myTouchBegin(pd.pts);}
+  if(MT.ptrs.size===0){MT.pend=null;myTouchEnd();MT.gest=null;MT.lock=false;MT.cursor=null;}else if(MT.ptrs.size===1)MT.gest=null;
+  myTouchPaint();}
+function myTouchClose(ok){if(!MT)return;const m=MT;if(ok&&m.cur)myTouchEnd();window.removeEventListener('resize',m.onrs);if(m.raf)cancelAnimationFrame(m.raf);
+  const ov=$('mtOv');if(ov)ov.remove();m.oc.width=1;m.gc.width=1;MT=null;
+  if(!ok||!m.changed||!MI)return;const s=m.s,list=[...m.others,...m.list];s.touch=list.length?{w:s.img.w,list}:null;
+  MI.figs.forEach(g=>{if(g.src===m.f.src)myTouchBuild(g);});myRenderAll();
+  toast(m.list.length?'切りぬきを なおしました<br><small>「くわえる」（なおす）で 保存されます</small>':'なおしを やめて 自動の 切りぬきに もどしました',3);}
+(function(){const st=document.createElement('style');st.id='v013-touch';st.textContent=`#mtOv{position:fixed;inset:0;z-index:39;background:#2b211c;display:flex;flex-direction:column;touch-action:none;overscroll-behavior:contain;-webkit-user-select:none;user-select:none;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#mtOv .mtTop{display:flex;align-items:center;gap:6px;padding:6px 8px;background:var(--paper)}#mtOv .mtTop b{flex:1;color:var(--wine);font-size:18px}
+#mtOv .btn{width:auto;min-height:40px;font-size:15px;padding:3px 11px;margin:0;letter-spacing:0;border-radius:12px}
+#mtOv .mtHint{font-size:12.5px;color:#6a4a30;padding:0 10px 5px;background:var(--paper);line-height:1.45}
+#mtStage{flex:1;position:relative;overflow:hidden;min-height:120px}#mtCv{position:absolute;left:0;top:0;width:100%;height:100%;touch-action:none;display:block}
+#mtOv .mtBar{display:flex;flex-wrap:wrap;gap:5px;padding:5px 6px;background:var(--paper);justify-content:center}
+#mtOv .btn.mtOn{background:linear-gradient(#c45a72,#8e2f45);color:#fff}
+#mcFigs .tch{color:#2a7de1;font-weight:bold}`;document.head.appendChild(st);})();
+
+function myBatchNav(){myBatchNav0();if(MI&&MI.batch&&MI.batch.edit){const sk=$('mbSkip');if(sk)sk.style.display='none';$('mcSave').textContent='なおして 一覧へ';}}
+{const oc=myFile.onchange;myFile.onchange=async()=>{if(MI&&MI.replaceNext&&(myFile.files||[]).length){MI.replaceNext=false;MI.sources=[];MI.restoreCount=null;MI.frames=null;}return oc();};}
+$('mcRepick').onclick=()=>{if(!MI)return;MI.replaceNext=true;myFile.value='';myFile.click();};
+(function(){const st=document.createElement('style');st.id='v013-my';st.textContent=`#mcAsk.top{align-items:flex-start;padding-top:calc(14px + env(safe-area-inset-top))}
+#mcPromptIn{width:100%;box-sizing:border-box;font-size:18px;padding:8px 10px;border:2px solid #e3c47a;border-radius:10px;margin:8px 0;font-family:var(--ui);-webkit-user-select:text;user-select:text}
+#mcEditRow{margin:2px 0 6px}#mcEditRow .btn{width:auto;min-height:38px;font-size:14px;padding:3px 12px;margin:0}
+#miList label.art{border-style:dashed}`;document.head.appendChild(st);})();
 
 async function boot(){
   registerBuiltinMy();await myCostumesInit();myLayoutSync();applyCostumeLayout();loadSave();resize();$('titleVer').textContent=VERSION;$('verTag').textContent=`やっこの冒険 ${VERSION}`;
