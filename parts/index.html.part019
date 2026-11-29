@@ -4,7 +4,7 @@ hE3wlMfQcEmgZ0vONlVywqej947jH+jG/l2/6NP4gP8t/+rusSnCWxg9drxJgRFiz7sHnP9ebaFRAtDE
 
 <script>
 'use strict';
-const VERSION='v0.15', VERSION_NAME='ひみつの 長押し・✏️ 線の 版';
+const VERSION='v0.16', VERSION_NAME='並べかえの 手直し・衣装えらび 整理版';
 /* Runtime CSS keeps earlier embedded asset chunks byte-identical to v0.5. */
 const wardLayoutV08=document.createElement('style');wardLayoutV08.id='v08-ward-layout';wardLayoutV08.textContent=`
 @media (orientation:portrait) {
@@ -2183,13 +2183,13 @@ function canWearArt(id){return !!id&&viewableCostumeArts().includes(id)&&(id.sta
 // Stable numbers follow the complete costume ledger, not the unlocked subset.
 function viewerArtNumber(id){const o=myNumbers();if(Object.prototype.hasOwnProperty.call(o,id))return o[id];return Object.prototype.hasOwnProperty.call(FIXED_ART_NUMBERS,id)?FIXED_ART_NUMBERS[id]:Object.prototype.hasOwnProperty.call(MY_NUMBERS,id)?MY_NUMBERS[id]:null;}
 function viewerArtName(id){return id.startsWith('base_')?BASE_NAME[id.slice(5)]:CMAP[id].name.replace('\n','');}
-function refreshViewerNav(){const nav=$('artViewerNav'),valid=viewerCostumeId&&viewableCostumeArts().includes(viewerCostumeId);nav.classList.toggle('hidden',!valid);$('artViewerWear').disabled=viewerEquipBusy||!canWearArt(viewerCostumeId);const current=save.costume==='base'?'base_'+save.baseArt:save.costume;$('artViewerWear').textContent=current===viewerCostumeId?'着用中':'この衣装にする';}
+function refreshViewerNav0(){const nav=$('artViewerNav'),valid=viewerCostumeId&&viewableCostumeArts().includes(viewerCostumeId);nav.classList.toggle('hidden',!valid);$('artViewerWear').disabled=viewerEquipBusy||!canWearArt(viewerCostumeId);const current=save.costume==='base'?'base_'+save.baseArt:save.costume;$('artViewerWear').textContent=current===viewerCostumeId?'着用中':'この衣装にする';}
 function setViewerImage(src,name){const seq=++artViewerSeq;const no=viewerCostumeId?viewerArtNumber(viewerCostumeId):null;$('artViewerName').textContent=no===null?name:`No.${no} ${name}`;artImage.alt=name;artStage.dataset.loading='1';$('artViewerStatus').textContent='絵を よみこんでいます…';viewerGesture.reset();artImage.onload=()=>{if(seq!==artViewerSeq)return;fitArtViewer();artStage.dataset.loading='0';$('artViewerStatus').textContent='';};artImage.onerror=()=>{if(seq===artViewerSeq)$('artViewerStatus').textContent='絵を よみこめませんでした';};artImage.src=src;if(artImage.complete&&artImage.naturalWidth)artImage.onload();refreshViewerNav();}
 function openArtViewer(src,name,trigger,id=null){if(!src||!$('artViewer').classList.contains('hidden'))return;artViewerTrigger=trigger;artViewerScroll=$('manBody').scrollTop;viewerCostumeId=id&&viewableCostumeArts().includes(id)?id:null;$('artViewer').classList.remove('hidden');$('scrHelp').inert=true;setViewerImage(src,name);$('artViewerClose').focus({preventScroll:true});}
-function moveViewerCostume(step){const ids=viewableCostumeArts(),i=ids.indexOf(viewerCostumeId);if(i<0||!ids.length)return;const id=ids[(i+step+ids.length)%ids.length];viewerCostumeId=id;setViewerImage(titleSrc(id),viewerArtName(id));}
+function moveViewerCostume0(step){const ids=viewableCostumeArts(),i=ids.indexOf(viewerCostumeId);if(i<0||!ids.length)return;const id=ids[(i+step+ids.length)%ids.length];viewerCostumeId=id;setViewerImage(titleSrc(id),viewerArtName(id));}
 $('artViewerPrev').onclick=()=>moveViewerCostume(-1);$('artViewerNext').onclick=()=>moveViewerCostume(1);
 $('artViewerWear').onclick=async()=>{const id=viewerCostumeId;if(viewerEquipBusy||!canWearArt(id))return;viewerEquipBusy=true;refreshViewerNav();try{const bare=id.startsWith('base_');const file=bare?ATLAS.yasuko.bases[id.slice(5)].file:yInfo(id).file;if(!await loadImg(file)||!canWearArt(id)||viewerCostumeId!==id)return;if(bare)save.baseArt=id.slice(5);save.costume=bare?'base':id;writeSave();iconCache.clear();save.titleZoom=1;save.titlePanX=0;save.titlePanY=0;try{drawTitleChar();}catch(e){} }finally{viewerEquipBusy=false;refreshViewerNav();}};
-function closeArtViewer(){if($('artViewer').classList.contains('hidden'))return;artViewerSeq++;artImage.onload=artImage.onerror=null;$('artViewer').classList.add('hidden');viewerGesture.reset();artImage.removeAttribute('src');artImage.style.width='';artImage.style.height='';$('scrHelp').inert=false;const scroll=artViewerScroll;if(artViewerTrigger?.isConnected)artViewerTrigger.focus({preventScroll:true});$('manBody').scrollTop=scroll;artViewerTrigger=null;viewerCostumeId=null;refreshViewerNav();}
+function closeArtViewer0(){if($('artViewer').classList.contains('hidden'))return;artViewerSeq++;artImage.onload=artImage.onerror=null;$('artViewer').classList.add('hidden');viewerGesture.reset();artImage.removeAttribute('src');artImage.style.width='';artImage.style.height='';$('scrHelp').inert=false;const scroll=artViewerScroll;if(artViewerTrigger?.isConnected)artViewerTrigger.focus({preventScroll:true});$('manBody').scrollTop=scroll;artViewerTrigger=null;viewerCostumeId=null;refreshViewerNav();}
 $('artViewerClose').onclick=closeArtViewer;$('artViewerReset').onclick=()=>viewerGesture.reset();
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('artViewer').classList.contains('hidden')){e.preventDefault();closeArtViewer();}});
 if('ResizeObserver' in window)new ResizeObserver(()=>{if(!$('artViewer').classList.contains('hidden'))fitArtViewer();}).observe(artStage);else window.addEventListener('resize',fitArtViewer);
@@ -3512,7 +3512,7 @@ const myV010Save=async()=>{if(!MI||!MI.frames)return;const name=($('mcName').val
 /* ---- 並べかえ・第2のひみつ・けす・番号 画面 ---- */
 const myOrderScr=document.createElement('div');myOrderScr.id='scrMyOrder';myOrderScr.className='screen dim hidden';myOrderScr.innerHTML=`<div class="card">
  <div class="wardHead"><h2>並べかえ・けす・番号</h2><button class="btn sub small" id="moBack">もどる</button></div>
- <p class="mcNote" style="font-size:14px;margin:4px 0"><b>1〜11番（基本衣装〜袴）は 固定</b>（うごかせない・けせない）。ほかの 衣装を タップして えらび、▲▼ か、うつしたい ところの 衣装を タップ（そこへ うつります）。「ひみつ2」に チェックした 衣装は 第2のひみつ（素体を ひらく）まで かくれます。「けす」で 衣装を けせます。<br>この端末では すぐ かわります。「実装」すると 次の版に 入ります（けした 衣装の 絵は ファイルからも ぬけて 小さく なります。GitHub の「前の版に もどす」で もどせます）。</p>
+ <p class="mcNote" style="font-size:14px;margin:4px 0"><b>1〜11番（基本衣装〜袴）は 固定</b>（うごかせない・けせない）。ほかの 衣装を タップして えらび、▲▼ か、うつしたい ところの 衣装を タップ（そこへ うつります）。「ひみつ」に チェックした 衣装は 第2のひみつ（素体を ひらく）まで かくれます。「けす」で 衣装を けせます。<br>この端末では すぐ かわります。「実装」すると 次の版に 入ります（けした 衣装の 絵は ファイルからも ぬけて 小さく なります。GitHub の「前の版に もどす」で もどせます）。</p>
  <div class="mcRow" style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0"><button class="btn moSmall" id="moAuto">にている 順に 自動で ならべる</button><button class="btn sub moSmall" id="moCand">削除候補を しらべる</button></div>
  <div id="moCandInfo"></div>
  <div id="moBar" class="hidden"></div>
@@ -3541,7 +3541,7 @@ function myRenderOrder0(){const{ids,s2}=myOrderState(),list=$('moList');list.inn
     const nm=document.createElement('span');nm.className='nm';const no=viewerArtNumber(id);nm.innerHTML=`${c.name.replace('\n','').replace(/</g,'&lt;')}<small>${no!=null?'No.'+no:'未実装の とりこみ'}${c.special?'・へんしん専用':''}</small>`;
     row.append(n,cv,nm);
     if(!c.special){const lb=document.createElement('label');const cb=document.createElement('input');cb.type='checkbox';cb.checked=!!c.secret2;cb.onclick=e=>e.stopPropagation();
-      cb.onchange=()=>{const st=myOrderState();st.s2[id]=cb.checked;mySaveLayoutDraft(st.ids,st.s2);myRenderOrder();};lb.onclick=e=>e.stopPropagation();lb.append(cb,'ひみつ2');row.appendChild(lb);}
+      cb.onchange=()=>{const st=myOrderState();st.s2[id]=cb.checked;mySaveLayoutDraft(st.ids,st.s2);myRenderOrder();};lb.onclick=e=>e.stopPropagation();lb.append(cb,'ひみつ');row.appendChild(lb);}
     if(myCanDelete(id)){const d=document.createElement('button');d.className='btn warn del';d.textContent='けす';d.onclick=e=>{e.stopPropagation();myDeleteCostume(id);};row.appendChild(d);}
     row.onclick=()=>{if(moSel&&moSel!==id){const st=myOrderState(),a=st.ids.indexOf(moSel),b=st.ids.indexOf(id);st.ids.splice(a,1);st.ids.splice(b,0,moSel);mySaveLayoutDraft(st.ids,st.s2);myRenderOrder();return;}
       moSel=moSel===id?null:id;myRenderOrder();};
@@ -4203,7 +4203,7 @@ function myBigTrim(){if(myBigUse.size<=MY_BIG_LIM)return;const pin=myBigPinned()
 function loadImg(file){if(mySlimIs(file)&&!ASSETS[file])return mySlimMake(file).then(()=>ASSETS[file]?loadImg(file):null);const p=loadImg0(file);if(!myBigUse||typeof ATLAS==='undefined')return p;if(myBigFiles().has(file)){myBigUse.set(file,++myBigTick);myBigTrim();}return p;}
 
 /* ---- 衣装えらび（小さな 絵は <img>・番号・ひみつ2・お気に入り） ---- */
-function openWard(from){wardFrom=from;const list=myWardList();wardSel=list.some(c=>c.id===save.costume)?save.costume:(list[0]||CMAP.basic).id;showOnly('scrWard');$('scrWard').scrollTop=0;
+function openWard14(from){wardFrom=from;const list=myWardList();wardSel=list.some(c=>c.id===save.costume)?save.costume:(list[0]||CMAP.basic).id;showOnly('scrWard');$('scrWard').scrollTop=0;
   const g=$('wardGrid');g.innerHTML='';loadImg(ATLAS.thumbs.file);const want=[];
   myWardFavBar();
   list.forEach(c=>{const shut=!c.special&&c!==BARE&&!cosOpen(c);const d=document.createElement('button');
@@ -4235,11 +4235,11 @@ function myOrdList(){const ids=myOrderIds(),bb=myBareBefore(),key=ids.join(',')+
 function myOrdNo(id){if(id==='base')id='base_'+save.baseArt;return myOrdList().get(id)||null;}
 function myOrdRange(){const bs=myOrdBases().map(id=>myOrdList().get(id)).filter(Boolean);return bs.length?[Math.min(...bs),Math.max(...bs)]:null;}
 /* c: 衣装（BARE なら 素体シリーズ）。baseId を わたすと その 素体の 番号 */
-function myOrdTag(c,baseId){if(!c)return'';let t;if(c===BARE){if(baseId){const n=myOrdNo(baseId);t=n?String(n):'';}else{const r=myOrdRange();t=r?r[0]+'〜'+r[1]:'';}}else{const n=myOrdNo(c.id);t=n?String(n):'';}
-  return(t?`<span class="ordNo">${t}</span>`:'')+(c===BARE||c.secret2?'<span class="s2c">ひみつ2</span>':'');}
+function myOrdTag(c,baseId){if(!c)return'';let t;if(c===BARE){if(baseId){const n=myOrdNo(baseId);t=n?String(n):'';}else{const r=myOrdRange();t=r?r[0]+'〜':'';}}else{const n=myOrdNo(c.id);t=n?String(n):'';}
+  return(t?`<span class="ordNo">${t}</span>`:'')+(c===BARE||c.secret2?'<span class="s2c">ひみつ</span>':'');}
 function myOrdText(id){const n=myOrdNo(id);return n?n+'番':'';}
 /* 名前つき（警告・確認の 文に） */
-function myOrdName(id){const n=myOrdNo(id),c=/^base_/.test(id)?BARE:CMAP[id];return`${n?n+'番 ':''}『${myEsc0(myIdName(id))}』${c&&(c===BARE||c.secret2)?'（ひみつ2）':''}`;}
+function myOrdName(id){const n=myOrdNo(id),c=/^base_/.test(id)?BARE:CMAP[id];return`${n?n+'番 ':''}『${myEsc0(myIdName(id))}』${c&&(c===BARE||c.secret2)?'（ひみつ）':''}`;}
 /* とりこむ 衣装が くわわる 番号（女神様・素体シリーズの 前） */
 function myOrdNewNo(k){const ids=myOrderIds();let n=0;const L=myOrdList();for(const id of ids){if(id==='goddess')break;n=Math.max(n,L.get(id)||0);}
   return n+1+(k||0);}
@@ -4252,12 +4252,12 @@ function myFavToggle(id){const s=myFavSet();if(s.has(id))s.delete(id);else s.add
 function myFavOnly(where){try{return(JSON.parse(localStorage.getItem('yakko-favonly-v1')||'{}')||{})[where]===true;}catch(e){return false;}}
 function myFavOnlySet(where,on){let o={};try{o=JSON.parse(localStorage.getItem('yakko-favonly-v1')||'{}')||{};}catch(e){}o[where]=!!on;try{localStorage.setItem('yakko-favonly-v1',JSON.stringify(o));}catch(e){}}
 function myWardList(){const L=ORDERED_COSTUMES();return myFavOnly('ward')?L.filter(c=>myFavHas(c===BARE?'base':c.id)):L;}
-function myWardFavBar(){let b=$('wardFavBar');if(!b){b=document.createElement('div');b.id='wardFavBar';$('wardGrid').before(b);}
+function myWardFavBar14(){let b=$('wardFavBar');if(!b){b=document.createElement('div');b.id='wardFavBar';$('wardGrid').before(b);}
   const on=myFavOnly('ward'),n=ORDERED_COSTUMES().filter(c=>myFavHas(c===BARE?'base':c.id)).length;
   b.innerHTML=`<button class="favOnly${on?' on':''}" id="wardFavOnly">${on?'♥ お気に入りだけ（'+n+'）':'♡ お気に入りだけ 表示（'+n+'）'}</button>`;
   $('wardFavOnly').onclick=()=>{myFavOnlySet('ward',!on);openWard(wardFrom);};}
 /* 衣装えらびの えらんだ 衣装: ♡ ボタン */
-function myWardFav(id){const k=id==='base'?'base':id;if(!CMAP[id]&&id!=='base')return;const wi=$('wardInfo'),sm=wi&&wi.querySelector('.wardSummary');if(!sm)return;
+function myWardFav14(id){const k=id==='base'?'base':id;if(!CMAP[id]&&id!=='base')return;const wi=$('wardInfo'),sm=wi&&wi.querySelector('.wardSummary');if(!sm)return;
   const b=document.createElement('button');b.className='favBtn'+(myFavHas(k)?' on':'');b.id='wardFavBtn';b.textContent=myFavHas(k)?'♥ お気に入り':'♡ お気に入り';
   b.onclick=()=>{const on=myFavToggle(k);b.classList.toggle('on',on);b.textContent=on?'♥ お気に入り':'♡ お気に入り';
     const t=$('wardGrid').querySelector(`.cos[data-id="${id}"]`);if(t){const m=t.querySelector('.favMark');if(on&&!m){const h=document.createElement('span');h.className='favMark';h.textContent='♥';t.appendChild(h);}else if(!on&&m)m.remove();}
@@ -4298,10 +4298,10 @@ function myTitleLabel1(){const s=$('scrTitle');if(!s||s.classList.contains('hidd
        同じ 絵どうしなら くっきりが 8% 以上 ちがえば くっきりの 大きい方、ほぼ 同じなら 大きさの 大きい方を「◎ 画質が よい」。
    - すけ: 人物の 中の 点の うち 半透明（すける 布）の わりあい。
    - 自動 並べなおし: 1〜11 は 固定 → 顔・頭身（顔の 高さ・大きさ・頭の 絵・髪の 色）が にている グループ →
-       グループの 中は 布の 面積（肌の すくなさ）が 多い 順 → すけない 順。ほぼ 同じ 絵は となりに。グループは 袴から 素体へ つながる じゅん。
+       グループの 中は 布の 面積（肌の すくなさ）が 多い 順 → すけない 順。ほぼ 同じ 絵は となりに。グループは 顔が 若く 見える（頭が 大きい）じゅん（v0.16〜。v0.14・v0.15 は 袴から 素体へ つながる じゅん）。
        最後は 素体シリーズ → 女神様。にている 2着は 画質の ひくい ほうを「削除候補」に。
    - こうげき: LAYOUT_OVERRIDE.power='order' のとき、12番から 後ろの 衣装の こうげきの しかたと 強さを 並び順で だんだん 強く（もとの 表は 変えない）。 */
-var MY_Q_VER=1,MY_QC=new Map();
+var MY_Q_VER=2,MY_QC=new Map();
 function myQualOf(w,h,data){let x0=w,y0=h,x1=-1,y1=-1;for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(data[(y*w+x)*4+3]>40){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}
   if(x1<0)return null;const bw=x1-x0+1,bh=y1-y0+1;let ni=0,ns=0;const st=Math.max(1,Math.floor(Math.sqrt(bw*bh/250000)));
   for(let y=y0+1;y<y1;y+=st)for(let x=x0+1;x<x1;x+=st){const o=(y*w+x)*4,a=data[o+3];if(a<=40)continue;if(data[o-4+3]<=40||data[o+4+3]<=40||data[o-w*4+3]<=40||data[o+w*4+3]<=40)continue;ni++;if(a<230)ns++;}
@@ -4310,7 +4310,8 @@ function myQualOf(w,h,data){let x0=w,y0=h,x1=-1,y1=-1;for(let y=0;y<h;y++)for(le
   const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(src,sx,sy,sw,sh,0,0,W,H);
   const d=x.getImageData(0,0,W,H).data;let gs=0,gn=0;const L=i=>0.299*d[i]+0.587*d[i+1]+0.114*d[i+2];
   for(let y=1;y<H-1;y++)for(let X=1;X<W-1;X++){const i=(y*W+X)*4;if(d[i+3]<240||d[i+7]<240||d[i+W*4+3]<240)continue;gs+=Math.abs(L(i+4)-L(i))+Math.abs(L(i+W*4)-L(i));gn++;}
-  c0.width=1;c.width=1;tmp.forEach(t=>t.width=1);return{h:bh,g:gn?+(gs/gn).toFixed(3):0,tr:ni?+(ns/ni).toFixed(4):0};}
+  c0.width=1;c.width=1;tmp.forEach(t=>t.width=1);const ws=[];for(let y=y0+Math.floor(bh*0.10);y<y0+Math.floor(bh*0.20);y++){let a=-1,b=-1;for(let X=x0;X<=x1;X++)if(data[(y*w+X)*4+3]>40){if(a<0)a=X;b=X;}if(a>=0)ws.push(b-a+1);}ws.sort((p,q)=>p-q);
+  return{h:bh,g:gn?+(gs/gn).toFixed(3):0,tr:ni?+(ns/ni).toFixed(4):0,hw:ws.length?+(ws[ws.length>>1]/bh).toFixed(4):0};}
 async function myImgData(file,rect){if(mySlimIs(file)&&!ASSETS[file])await mySlimMake(file);const im=new Image();im.decoding='async';const ok=await new Promise(r=>{im.onload=()=>r(true);im.onerror=()=>r(false);im.src=ASSETS[file]||(BASE+file);});if(!ok||!im.naturalWidth){im.src='';return null;}
   const r=rect?rect(im):[0,0,im.naturalWidth,im.naturalHeight],c=document.createElement('canvas');c.width=r[2];c.height=r[3];const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,r[0],r[1],r[2],r[3],0,0,r[2],r[3]);
   const d=x.getImageData(0,0,r[2],r[3]).data;c.width=1;im.src='';return{w:r[2],h:r[3],data:d};}
@@ -4319,7 +4320,7 @@ async function myCosQual(id){const a=myAtlasOf(id);if(!a||!a.file)return null;co
   let v=MY_QC.get(key);if(v)return v;v=await MySigDB.get(key);
   if(!v){const cell=await myImgData(a.file,im=>{const r=im.naturalWidth/(a.cw*a.cols);return[0,0,Math.round(a.cw*r),Math.round(a.ch*r)];});const q=cell?myQualOf(cell.w,cell.h,cell.data):null;
     let t=null;if(tf){const T=await myImgData(tf);t=T?myQualOf(T.w,T.h,T.data):null;}
-    v={h:q?q.h:0,g:q?q.g:0,tr:q?q.tr:0,th:t?t.h:0,tg:t?t.g:0};await MySigDB.put(key,v);}
+    v={h:q?q.h:0,g:q?q.g:0,tr:q?q.tr:0,th:t?t.h:0,tg:t?t.g:0,hw:q?q.hw:0};await MySigDB.put(key,v);}
   MY_QC.set(key,v);return v;}
 async function myAllQual(ids,progress){const out=new Map();let k=0,miss=0;for(const id of ids){const a=myAtlasOf(id);if(a&&!MY_QC.has(a.file+'|'+(TITLE_FRONT[id]||'')+'#q'+MY_Q_VER))miss++;}
   for(const id of ids){if(progress&&miss>3)progress(k/ids.length);const v=await myCosQual(id);if(v)out.set(id,v);k++;if(k%4===0)await new Promise(r=>setTimeout(r,0));}return out;}
@@ -4343,15 +4344,14 @@ async function myAutoPlan(){const all=await myAllSigs((p)=>myBusy(true,`衣装�
   const mid=free.filter(id=>front(id)),rest=free.filter(id=>!front(id));
   const Q=await myAllQual([...ids,'base_B'].filter((v,i,a)=>a.indexOf(v)===i&&myAtlasOf(v)),(p)=>myBusy(true,`画質と すけを しらべる 準備（はじめの 1回だけ）${Math.round(p*100)}%`,p));
   myBusy(true,'あたらしい 並びを 考えています',0.95);await new Promise(r=>setTimeout(r,30));
-  const F={};mid.forEach(id=>{const s=front(id),q=Q.get(id)||{};F[id]={s,cloth:1-(s.sk||0),tr:q.tr||0};});
+  const F={};mid.forEach(id=>{const s=front(id),q=Q.get(id)||{};F[id]={s,cloth:1-(s.sk||0),tr:q.tr||0,hw:q.hw||0};});
   /* 顔・頭身の グループ（平均の ちかさで まとめる） */
   let C=mid.map(id=>[id]);const DD=new Map(),dF=(a,b)=>{const k=a<b?a+'|'+b:b+'|'+a;let v=DD.get(k);if(v==null){v=myFaceD(F[a].s,F[b].s);DD.set(k,v);}return v;};
   const cD=(A,B)=>{let s=0;for(const a of A)for(const b of B)s+=dF(a,b);return s/(A.length*B.length);};
   while(C.length>1){let bi=-1,bj=-1,bv=1e9;for(let i=0;i<C.length;i++)for(let j=i+1;j<C.length;j++){const v=cD(C[i],C[j]);if(v<bv){bv=v;bi=i;bj=j;}}if(bv>MY_FACE_TH)break;C[bi]=C[bi].concat(C[bj]);C.splice(bj,1);}
-  /* グループの じゅん: 袴（固定の 最後）から はじめ、素体に ちかい ところで おわる */
-  const startS=front(fixed[fixed.length-1]||'basic'),endS=front('base_B');
-  const gS=g=>g.reduce((s,id)=>s+(startS?myFaceD(startS,F[id].s):0),0)/g.length,gE=g=>g.reduce((s,id)=>s+(endS?myFaceD(F[id].s,endS):0),0)/g.length;
-  const gp=myChainIdx(C.length,(i,j)=>cD(C[i],C[j]),i=>gS(C[i]),i=>gE(C[i]));
+  /* グループの じゅん（v0.16〜）: 顔が 若く 見える（頭が 大きい＝頭身が ひくい）グループから。頭の 大きさ＝人物の 高さの 10〜20% の ところの 横はば ÷ 高さ（髪も ふくむ めやす）の 平均 */
+  const gY=g=>g.reduce((t,id)=>t+(F[id].hw||0),0)/g.length;
+  const gp=C.map((g,i)=>i).sort((i,j)=>gY(C[j])-gY(C[i])||i-j);
   /* グループの 中: 布が 多い → すけない → ほぼ 同じ 絵は となり */
   const order=[],groups=[];
   for(const gi of gp){let g=C[gi].slice().sort((a,b)=>{const ca=Math.round(F[a].cloth*10),cb=Math.round(F[b].cloth*10);if(ca!==cb)return cb-ca;if(Math.abs(F[a].tr-F[b].tr)>0.004)return F[a].tr-F[b].tr;return F[b].cloth-F[a].cloth;});
@@ -4364,7 +4364,7 @@ async function myAutoPlan(){const all=await myAllSigs((p)=>myBusy(true,`衣装�
     const qa=myQView(Q.get(a)),qb=myQView(Q.get(b));let w=myQBetter(qa,qb);let worse=w>0?b:w<0?a:(plan.indexOf(a)>plan.indexOf(b)?a:b);
     if(MY_FIXED_SET.has(worse)||worse==='goddess')worse=worse===a?b:a;if(MY_FIXED_SET.has(worse)||worse==='goddess')continue;const other=worse===a?b:a;
     const c=cand.get(worse);if(!c||d<c.d)cand.set(worse,{with:other,d,q:myQView(Q.get(worse)),qw:myQView(Q.get(other)),same:w===0});}
-  myBusy(false);return{order:plan,groups,cand,Q,F};}
+  myBusy(false);return{order:plan,groups,cand,Q,F,sigs:all};}
 async function myCandScan(){const p=await myAutoPlan();MY_CAND=p.cand;return p.cand;}
 
 /* ---- 左右で くらべる 画面 ---- */
@@ -4380,14 +4380,14 @@ myCmpScr.innerHTML=`<div class="card"><div class="cmpHead"><h2>並びの 見な�
 document.body.appendChild(myCmpScr);SCREENS.push('scrMyCmp');
 function myCmpSlots(order,bare){const L=order.slice(),g=L.indexOf('goddess');if(bare&&g>=0)L.splice(g,0,'base');else L.push('base');return L;}
 function myCmpNums(slots){const m=new Map();let n=1;for(const id of slots){if(id==='base'){m.set(id,[n,n+myOrdBases().length-1]);n+=myOrdBases().length;}else{m.set(id,n);n++;}}return m;}
-async function openMyCmp(){try{const plan=await myAutoPlan();MY_CMP={plan,only:false,pow:true,sel:null};MY_CAND=plan.cand;
+async function openMyCmp14(){try{const plan=await myAutoPlan();MY_CMP={plan,only:false,pow:true,sel:null};MY_CAND=plan.cand;
     showOnly('scrMyCmp');$('scrMyCmp').scrollTop=0;$('cmpPow').checked=true;myRenderCmp();}
   catch(e){console.error(e);myBusy(false);toast('くらべられませんでした<br><small>'+String(e&&e.message||e).slice(0,80)+'</small>',5);}}
-function myCmpCell(id,num,side,moved){const d=document.createElement('div');d.className='cc';d.dataset.id=id;
-  const n=document.createElement('span');n.className='ordNo';n.textContent=Array.isArray(num)?num[0]+'〜'+num[1]:num;d.appendChild(n);
+function myCmpCell14(id,num,side,moved){const d=document.createElement('div');d.className='cc';d.dataset.id=id;
+  const n=document.createElement('span');n.className='ordNo';n.textContent=Array.isArray(num)?num[0]+'〜':num;d.appendChild(n);
   const im=myThImg();d.appendChild(im);myThumbFill([[id==='base'?'base_'+save.baseArt:id,im]]);
   const t=document.createElement('span');t.className='ct';const c=id==='base'?BARE:CMAP[id];
-  let h=id==='base'?'素体シリーズ（8まい）':myEsc0(myIdName(id));if(c&&(c===BARE||c.secret2))h+=' <span class="s2c">ひみつ2</span>';
+  let h=id==='base'?'素体シリーズ（8まい）':myEsc0(myIdName(id));if(c&&(c===BARE||c.secret2))h+=' <span class="s2c">ひみつ</span>';
   const cd=MY_CAND.get(id);if(cd)h+=` <span class="candT" title="">削除候補</span><small>${myEsc0(myIdName(cd.with)).slice(0,12)}と にている${cd.same?'（画質 ほぼ同じ）':''}</small>`;
   else{for(const [k,v] of MY_CAND)if(v.with===id&&!v.same){h+=' <span class="goodT">◎画質</span>';break;}}
   if(side==='r'){if(moved)h+=`<small class="mv">${moved>0?'↓'+moved:'↑'+(-moved)}</small>`;if(MY_CMP.pow&&c&&c!==BARE&&!c.special){const a=myPowPreview(id);if(a)h+=`<small class="pw">こうげき ${a}</small>`;}}
@@ -4396,7 +4396,7 @@ function myCmpCell(id,num,side,moved){const d=document.createElement('div');d.cl
 function myCmpHl(){$('cmpList').querySelectorAll('.cc').forEach(c=>c.classList.toggle('hl',c.dataset.id===MY_CMP.sel));}
 var MY_POW_PREV=null;
 function myPowPreview(id){const m=MY_POW_PREV;const a=m&&m.get(id);return a?`${(a.eff/ATK.basic.eff).toFixed(1)}倍`:'';}
-function myRenderCmp(){const P=MY_CMP.plan,cur=myCmpSlots(myOrderState().ids,myBareBefore()),nw=myCmpSlots(P.order,true);
+function myRenderCmp14(){const P=MY_CMP.plan,cur=myCmpSlots(myOrderState().ids,myBareBefore()),nw=myCmpSlots(P.order,true);
   MY_POW_PREV=MY_CMP.pow?myPowBuild(P.order):null;const nc=myCmpNums(cur),nn=myCmpNums(nw),list=$('cmpList');list.innerHTML='';
   const N=Math.max(cur.length,nw.length);let shown=0;
   for(let i=0;i<N;i++){const a=cur[i],b=nw[i];const mv=b!=null?nw.indexOf(b)-cur.indexOf(b):0;if(MY_CMP.only&&a===b)continue;
@@ -4404,7 +4404,7 @@ function myRenderCmp(){const P=MY_CMP.plan,cur=myCmpSlots(myOrderState().ids,myB
     row.appendChild(a!=null?myCmpCell(a,nc.get(a),'l',0):document.createElement('div'));row.appendChild(b!=null?myCmpCell(b,nn.get(b),'r',cur.indexOf(b)<0?0:mv):document.createElement('div'));list.appendChild(row);shown++;}
   if(!shown)list.innerHTML='<p class="favNone">いまの 並びと 同じです。</p>';
   $('cmpOnly').textContent=MY_CMP.only?'ぜんぶ 表示':'うごく ものだけ';myCmpHl();}
-function myCmpApply(){const P=MY_CMP.plan,st=myOrderState();mySaveLayoutDraft(P.order,st.s2,{bare:'beforeGoddess',power:MY_CMP.pow?'order':null});MY_CAND=P.cand;MY_CMP=null;
+function myCmpApply14(){const P=MY_CMP.plan,st=myOrderState();mySaveLayoutDraft(P.order,st.s2,{bare:'beforeGoddess',power:MY_CMP.pow?'order':null});MY_CAND=P.cand;MY_CMP=null;
   openMyOrder();toast('あたらしい 並びに しました（1〜11は そのまま・素体の あとに 女神様）。<br><small>もどすときは「公開中の 並びに もどす」。「実装」すると 次の版に 入ります</small>',4.5);}
 $('cmpBack').onclick=$('cmpBack2').onclick=()=>{MY_CMP=null;openMyOrder();};
 $('cmpOk').onclick=$('cmpOk2').onclick=()=>myCmpApply();
@@ -4793,9 +4793,9 @@ $('btnWipeYes').onclick=()=>{const keep={};for(const k of ['difficulty','speed',
 /* 並べかえ画面: 自動で 並べなおす → 左右で くらべる。こうげきの 切りかえ */
 $('moAuto').textContent='自動で 並べなおす（左右で くらべて きめる）';$('moAuto').onclick=()=>openMyCmp();
 $('moCand').onclick=async()=>{try{const c=await myCandScan();myRenderOrder();toast(c.size?`よく にている 衣装が ${c.size}組 ありました（オレンジの わく。画質の ひくい ほう）。けすかどうかは 1着ずつ えらんでください`:'よく にている 衣装は ありませんでした',4);}catch(e){console.error(e);myBusy(false);}};
-function myRenderOrder(){myRenderOrder12();const list=$('moList');
+function myRenderOrder14(){myRenderOrder12();const list=$('moList');
   list.querySelectorAll('.moRow[data-id]').forEach(row=>{const id=row.dataset.id,n=row.querySelector('.n');if(n){const v=myOrdNo(id);if(v)n.textContent=v;}
-    const c=CMAP[id],nm=row.querySelector('.nm');if(c&&c.secret2&&nm&&!nm.querySelector('.s2c'))nm.insertAdjacentHTML('afterbegin','<span class="s2c">ひみつ2</span>');
+    const c=CMAP[id],nm=row.querySelector('.nm');if(c&&c.secret2&&nm&&!nm.querySelector('.s2c'))nm.insertAdjacentHTML('afterbegin','<span class="s2c">ひみつ</span>');
     const cd=MY_CAND.get(id),b=row.querySelector('.candB');if(cd&&b){b.textContent=`削除候補: ${myOrdText(cd.with)}『${myIdName(cd.with).slice(0,10)}』と にている${cd.same?'':'（あちらの ほうが 画質が よい）'}`;}});
   const br=list.querySelector('.bareRow .n');if(br){const r=myOrdRange();if(r)br.textContent=r[0]+'〜';}
   let pw=$('moPow');if(!pw){pw=document.createElement('div');pw.id='moPow';const a=$('moCandInfo');if(a)a.after(pw);}
@@ -4850,6 +4850,205 @@ function toast(html,sec){myToastPlace();toast0(html,sec);}
   tc.addEventListener('click',e=>{if(myLpLong){myLpLong=false;e.stopImmediatePropagation();}},true);
   tc.addEventListener('contextmenu',e=>e.preventDefault());
 })();
+
+
+/* ============ v0.16 並びの 見なおし（左右で くらべる）の 手直し ============
+   - 絵を 大きく（番号は 絵の 左上）。件数（衣装・削除候補・けす・ひみつ・お気に入り）を 上に。
+   - あたらしい 案: 右の「≡」を おさえて ドラッグで 1着ずつ 入れかえ（1〜11・素体シリーズ・女神様は うごかない）。「けす」の チェック。
+   - 3秒 長押し: 正面の 立ち絵を 大きく（マニュアルと 同じ 画面）。おした 列（いま／あたらしい 案）の 並びで 上下スワイプ・◀ ▶ で つぎつぎ（パラパラまんが）。
+   - けす 衣装が「衣装123」のような 名前で ない とき、よく にている「衣装◯◯◯」の 衣装に その 名前を ひきつぐ。
+   - 顔・頭身の グループは「顔が 若く 見える（頭が 大きい）」じゅん。グループの 区切りを 右の 列に 出す。 */
+var MY_CMP_LP=3000;
+function myCmpMovable(id){return!!CMAP[id]&&!MY_FIXED_SET.has(id)&&id!=='goddess'&&id!=='base';}
+function myCmpFree(){return MY_CMP.plan.order.filter(myCmpMovable);}
+function myIsDefName(id){return/^衣装\s*\d+$/.test(String(myIdName(id)||'').trim());}
+/* 名前の ひきつぎ: けす 衣装 a（固有の 名前）→ よく にている「衣装◯◯◯」の 衣装 b */
+function myCmpInherit(){const P=MY_CMP.plan,S=P.sigs,out=new Map(),used=new Set();if(!S||!MY_CMP.del.size)return out;
+  for(const a of MY_CMP.del){if(!CMAP[a]||myIsDefName(a))continue;const sa=S.get(a);if(!sa)continue;let best=null,bd=1e9;
+    for(const b of P.order){if(b===a||MY_CMP.del.has(b)||used.has(b)||!CMAP[b]||!myIsDefName(b))continue;const c=CMAP[b];if(!(c.mine||myIsTarget(b)))continue;const sb=S.get(b);if(!sb)continue;
+      const d=mySigPairDist(sa,sb);if(d<MY_DUP_PAIR&&d<bd){bd=d;best=b;}}
+    if(best){out.set(a,best);used.add(best);}}
+  return out;}
+async function openMyCmp(){try{const plan=await myAutoPlan();MY_CMP={plan,only:false,pow:true,sel:null,del:new Set(),moved:new Set()};MY_CAND=plan.cand;
+    showOnly('scrMyCmp');$('scrMyCmp').scrollTop=0;$('cmpPow').checked=true;myRenderCmp();}
+  catch(e){console.error(e);myBusy(false);toast('くらべられませんでした<br><small>'+String(e&&e.message||e).slice(0,80)+'</small>',5);}}
+function myCmpNums2(slots){const m=new Map();let n=1;for(const id of slots){if(MY_CMP.del.has(id)){m.set(id,null);continue;}if(id==='base'){m.set(id,[n]);n+=myOrdBases().length;}else{m.set(id,n);n++;}}return m;}
+function myCmpCell(id,num,side,moved,inh){const d=document.createElement('div');d.className='cc '+side;d.dataset.id=id;const c=id==='base'?BARE:CMAP[id];
+  const box=document.createElement('div');box.className='cimg';const im=myThImg();box.appendChild(im);myThumbFill([[id==='base'?'base_'+save.baseArt:id,im]]);
+  const tg=document.createElement('div');tg.className='cno';const nt=num==null?'—':Array.isArray(num)?num[0]+'〜':num;tg.innerHTML=`<span class="ordNo">${nt}</span>`+(myFavHas(id==='base'?'base':id)?'<span class="tFav">♥</span>':'');box.appendChild(tg);d.appendChild(box);
+  const t=document.createElement('div');t.className='ct';
+  let h='<span class="nm">'+(id==='base'?'素体シリーズ（8まい）':myEsc0(myIdName(id)))+'</span>'+(c&&(c===BARE||c.secret2)?' <span class="s2c">ひみつ</span>':'');
+  const cd=MY_CAND.get(id);if(cd)h+=` <span class="candT">削除候補</span><small>${myEsc0(myIdName(cd.with)).slice(0,12)}と にている${cd.same?'（画質 ほぼ同じ）':''}</small>`;
+  else{for(const [k,v] of MY_CAND)if(v.with===id&&!v.same){h+=' <span class="goodT">◎画質</span>';break;}}
+  if(side==='r'){if(inh&&inh.to)h+=`<small class="inh">名前 → ${myOrdText(inh.to)||'『'+myEsc0(myIdName(inh.to)).slice(0,8)+'』'}へ</small>`;
+    if(inh&&inh.from)h+=`<small class="inh">名前『${myEsc0(myIdName(inh.from)).slice(0,12)}』を ひきつぐ</small>`;
+    if(MY_CMP.moved.has(id))h+='<small class="mv">✋ うごかした</small>';else if(moved)h+=`<small class="mv">${moved>0?'↓'+moved:'↑'+(-moved)}</small>`;
+    if(MY_CMP.pow&&c&&c!==BARE&&!c.special&&!MY_CMP.del.has(id)){const a=myPowPreview(id);if(a)h+=`<small class="pw">こうげき ${a}</small>`;}}
+  t.innerHTML=h;d.appendChild(t);
+  if(side==='r'&&myCmpMovable(id)){
+    if(myCanDelete(id)){const lb=document.createElement('label');lb.className='cdel';const cb=document.createElement('input');cb.type='checkbox';cb.checked=MY_CMP.del.has(id);
+      cb.onchange=()=>{if(cb.checked)MY_CMP.del.add(id);else MY_CMP.del.delete(id);const sc=$('scrMyCmp'),st=sc.scrollTop;myRenderCmp();sc.scrollTop=st;};lb.onclick=e=>e.stopPropagation();lb.append(cb,'けす');box.appendChild(lb);}
+    const sd=document.createElement('div');sd.className='cside';const hd=document.createElement('div');hd.className='cdrag';hd.textContent='≡';hd.setAttribute('aria-label','ドラッグで うごかす');sd.appendChild(hd);myDragBind(hd,id);d.appendChild(sd);}
+  if(MY_CMP.del.has(id))d.classList.add('willDel');
+  d.onclick=e=>{if(e.target.closest('.cside,.cdel'))return;MY_CMP.sel=MY_CMP.sel===id?null:id;myCmpHl();if(MY_CMP.sel){const o=$('cmpList').querySelector(`.cc[data-id="${id}"].${side==='l'?'r':'l'}`);if(o)o.scrollIntoView({block:'center',behavior:'smooth'});}};
+  myLpBind(d,()=>myCmpView(id,side));return d;}
+function myCmpCounts(){const P=MY_CMP.plan,ids=P.order.filter(id=>CMAP[id]),live=ids.filter(id=>!MY_CMP.del.has(id));
+  const s2=live.filter(id=>CMAP[id].secret2).length,fav=live.filter(id=>myFavHas(id)).length+(myFavHas('base')?1:0);
+  return`<div id="cmpCounts">衣装 <b>${live.length}</b>着＋素体 8 ・ 削除候補 <b>${[...MY_CAND.keys()].filter(id=>!MY_CMP.del.has(id)).length}</b> ・ けす <b>${MY_CMP.del.size}</b> ・ ひみつ <b>${s2}</b>着＋素体 ・ お気に入り <b>${fav}</b></div>`;}
+function myRenderCmp(){const P=MY_CMP.plan,cur=myCmpSlots(myOrderState().ids,myBareBefore()),nw=myCmpSlots(P.order,true);
+  MY_POW_PREV=MY_CMP.pow?myPowBuild(P.order.filter(id=>!MY_CMP.del.has(id))):null;const nc=myCmpNums(cur),nn=myCmpNums2(nw),list=$('cmpList');list.innerHTML='';
+  let cc=$('cmpCounts');const ci=myCmpCounts();if(cc)cc.outerHTML=ci;else $('scrMyCmp').querySelector('.cmpBtns').insertAdjacentHTML('beforebegin',ci);
+  const inh=myCmpInherit(),inhR=new Map();for(const [a,b] of inh){inhR.set(a,{to:b});inhR.set(b,Object.assign(inhR.get(b)||{},{from:a}));}
+  const gOf=new Map();(P.groups||[]).forEach((g,i)=>g.forEach(id=>gOf.set(id,i)));let lastG=-1,gNo=0;
+  const N=Math.max(cur.length,nw.length);let shown=0;
+  for(let i=0;i<N;i++){const a=cur[i],b=nw[i];const mv=b!=null?nw.indexOf(b)-cur.indexOf(b):0;if(MY_CMP.only&&a===b&&!MY_CMP.del.has(b))continue;
+    if(!MY_CMP.only&&b!=null&&gOf.has(b)&&gOf.get(b)!==lastG){lastG=gOf.get(b);gNo++;const dv=document.createElement('div');dv.className='cdiv';dv.innerHTML=`<span></span><span>顔・頭身 グループ ${gNo}${gNo===1?'（顔が 若く 見える ほうから）':''}</span>`;list.appendChild(dv);}
+    else if(b!=null&&!gOf.has(b))lastG=-1;
+    const row=document.createElement('div');row.className='crow'+(a!==b?' diff':'');
+    row.appendChild(a!=null?myCmpCell(a,nc.get(a),'l',0):document.createElement('div'));
+    row.appendChild(b!=null?myCmpCell(b,nn.get(b),'r',cur.indexOf(b)<0?0:mv,inhR.get(b)):document.createElement('div'));
+    if(a!=null&&MY_CMP.del.has(a)){const l=row.firstChild;if(l&&l.classList)l.classList.add('willDel');}
+    list.appendChild(row);shown++;}
+  if(!shown)list.innerHTML='<p class="favNone">いまの 並びと 同じです。</p>';
+  $('cmpOnly').textContent=MY_CMP.only?'ぜんぶ 表示':'うごく ものだけ';myCmpHl();}
+async function myCmpApply(){const P=MY_CMP.plan,st=myOrderState(),del=[...MY_CMP.del].filter(id=>CMAP[id]),inh=myCmpInherit();
+  const isMine=id=>{const c=CMAP[id];return!!(c&&c.mine&&!c.builtin);};
+  if(del.length){const mine=del.filter(isMine);
+    const msg=`${del.length}着を けして、この 並びに しますか？<br><small>${del.slice(0,8).map(id=>myOrdName(id)).join('・')}${del.length>8?' ほか':''}</small>`+
+      (inh.size?`<br><small>名前の ひきつぎ: ${[...inh].map(([a,b])=>`『${myEsc0(myIdName(a))}』→ ${myOrdText(b)}`).join('・')}</small>`:'')+
+      (mine.length?`<br><small>まだ 実装していない とりこみ衣装 ${mine.length}着は、とりこんだ 絵も この端末から けします（もどせません）。</small>`:'<br><small>「実装」するまでは 並べかえ画面で もどせます。</small>');
+    if(!await myAsk(msg,'けして きめる','やめる'))return;}
+  const L=myLayout()||{},N={...(L.names||{})},mineRen=[];
+  for(const [a,b] of inh){const nm=myPlainName(CMAP[a]).slice(0,20);if(isMine(b))mineRen.push([b,nm]);else if(myIsTarget(b))N[b]=nm;}
+  const keepDel=del.filter(id=>!isMine(id));
+  mySaveLayoutDraft(P.order,st.s2,{bare:'beforeGoddess',power:MY_CMP.pow?'order':null,names:N,deleted:[...new Set([...(L.deleted||[]),...keepDel])]});
+  for(const [b,nm] of mineRen){try{const rec=await MyStore.get(b);if(rec){rec.name=nm;await MyStore.put(rec);}}catch(e){}if(CMAP[b])CMAP[b].name=nm;}
+  for(const id of del){if(isMine(id)){await MyStore.del(id);unregisterMyCostume(id);if(Array.isArray(save.owned)&&save.owned.includes(id))save.owned=save.owned.filter(x=>x!==id);}if(save.costume===id)save.costume='basic';}
+  if(del.length){writeSave();for(const id of del)MY_CAND.delete(id);}
+  MY_CAND=P.cand;for(const id of del)MY_CAND.delete(id);MY_CMP=null;myOrdCache=null;
+  openMyOrder();toast(`あたらしい 並びに しました${del.length?`（${del.length}着 けしました${inh.size?'・名前を ひきつぎました':''}）`:''}。<br><small>「実装」すると 次の版に 入ります</small>`,4.5);}
+/* ---- 3秒 長押し ---- */
+function myLpBind(el,fn){let t=null,x0=0,y0=0,fired=false;const end=()=>{if(t){clearTimeout(t);t=null;}el.classList.remove('lp');};
+  el.addEventListener('pointerdown',e=>{if(e.target.closest('.cside,.cdel'))return;fired=false;x0=e.clientX;y0=e.clientY;end();el.classList.add('lp');t=setTimeout(()=>{t=null;el.classList.remove('lp');fired=true;fn();},MY_CMP_LP);});
+  el.addEventListener('pointermove',e=>{if(t&&Math.hypot(e.clientX-x0,e.clientY-y0)>10)end();});
+  ['pointerup','pointercancel'].forEach(k=>el.addEventListener(k,end));
+  el.addEventListener('click',e=>{if(fired){fired=false;e.stopImmediatePropagation();e.preventDefault();}},true);
+  el.addEventListener('contextmenu',e=>e.preventDefault());}
+/* ---- 大きく 見る（マニュアルの 鑑賞画面を つかう。列の 並びで つぎつぎ） ---- */
+var MY_VSEQ=null;
+async function myVSrc(id){const f=TITLE_FRONT[id];if(f&&mySlimIs(f)&&!ASSETS[f])await mySlimMake(f);return titleSrc(id);}
+async function myCmpView(id,side){if(!MY_CMP)return;const P=MY_CMP.plan,slots=side==='l'?myCmpSlots(myOrderState().ids,myBareBefore()):myCmpSlots(P.order,true);
+  const ids=[],nums=new Map();let n=1;for(const s of slots){if(side==='r'&&MY_CMP.del.has(s))continue;if(s==='base'){for(const b of myOrdBases()){ids.push(b);nums.set(b,n++);}}else{ids.push(s);nums.set(s,n++);}}
+  const start=id==='base'?'base_'+save.baseArt:id;const q={ids,nums,side,i:Math.max(0,ids.indexOf(start))};MY_VSEQ=q;
+  const src=await myVSrc(ids[q.i]);if(MY_VSEQ!==q)return;openArtViewer(src,'',null,null);myVLabel();refreshViewerNav();}
+function myVLabel(){const q=MY_VSEQ;if(!q)return;const id=q.ids[q.i],c=/^base_/.test(id)?BARE:CMAP[id],nm=/^base_/.test(id)?'素体・'+(BASE_NAME[id.slice(5)]||''):myIdName(id);
+  $('artViewerName').innerHTML=`<span class="ordNo">${q.nums.get(id)}</span>${myEsc0(nm)}${c&&(c===BARE||c.secret2)?' <span class="s2c">ひみつ</span>':''} <small class="vSide">${q.side==='l'?'いま':'あたらしい 案'}</small>`;}
+function moveViewerCostume(step){const q=MY_VSEQ;if(q){q.i=(q.i+step+q.ids.length)%q.ids.length;const id=q.ids[q.i];myVSrc(id).then(src=>{if(MY_VSEQ!==q||q.ids[q.i]!==id)return;setViewerImage(src,'');myVLabel();});return;}moveViewerCostume0(step);}
+function refreshViewerNav(){refreshViewerNav0();const w=$('artViewerWear');if(MY_VSEQ){$('artViewerNav').classList.remove('hidden');w.classList.add('hidden');}else w.classList.remove('hidden');}
+function closeArtViewer(){const q=MY_VSEQ;MY_VSEQ=null;closeArtViewer0();if(q){$('scrHelp').inert=false;refreshViewerNav();const id=q.ids[q.i],k=/^base_/.test(id)?'base':id;
+    if(MY_CMP&&!$('scrMyCmp').classList.contains('hidden')){MY_CMP.sel=k;myCmpHl();const o=$('cmpList').querySelector(`.cc.${q.side}[data-id="${k}"]`);if(o)o.scrollIntoView({block:'center'});}}}
+/* ---- ドラッグで 入れかえ（あたらしい 案の 列） ---- */
+var MY_DRAG=null;
+function myDragBind(h,id){h.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(MY_DRAG)return;myDragStart(e,id,h);});h.addEventListener('click',e=>e.stopPropagation());}
+function myDragStart(e,id,h){const cell=h.closest('.cc'),r=cell.getBoundingClientRect(),g=cell.cloneNode(true);g.classList.add('ghost');g.classList.remove('hl','lp');
+  Object.assign(g.style,{width:r.width+'px',left:r.left+'px',top:r.top+'px'});document.body.appendChild(g);cell.classList.add('dragging');
+  const D={id,cell,g,h,dy:e.clientY-r.top,y:e.clientY,x:e.clientX,tgt:null,after:false,raf:0,pid:e.pointerId};MY_DRAG=D;try{h.setPointerCapture(e.pointerId);}catch(_){}
+  const mv=ev=>{if(ev.pointerId!==D.pid)return;D.y=ev.clientY;D.x=ev.clientX;myDragMove();};
+  const up=ev=>{if(ev.pointerId!==D.pid)return;h.removeEventListener('pointermove',mv);h.removeEventListener('pointerup',up);h.removeEventListener('pointercancel',up);myDragEnd(ev.type==='pointerup');};
+  h.addEventListener('pointermove',mv);h.addEventListener('pointerup',up);h.addEventListener('pointercancel',up);
+  const loop=()=>{if(MY_DRAG!==D)return;const sc=$('scrMyCmp'),H=innerHeight,y=D.y,edge=90;let v=0;if(y<edge)v=-Math.ceil((edge-y)/5);else if(y>H-edge)v=Math.ceil((y-(H-edge))/5);
+    if(v){const b=sc.scrollTop;sc.scrollTop+=v;if(sc.scrollTop!==b)myDragMove();}D.raf=requestAnimationFrame(loop);};D.raf=requestAnimationFrame(loop);myDragMove();}
+function myDragMark(){document.querySelectorAll('#cmpList .dropB,#cmpList .dropA').forEach(c=>c.classList.remove('dropB','dropA'));}
+function myDragMove(){const D=MY_DRAG;if(!D)return;D.g.style.top=(D.y-D.dy)+'px';D.g.style.display='none';
+  const el=document.elementFromPoint(Math.min(innerWidth-8,Math.max(8,D.x)),Math.min(innerHeight-2,Math.max(2,D.y)));D.g.style.display='';
+  let cell=el&&el.closest?el.closest('#cmpList .cc.r'):null;if(!cell&&el&&el.closest){const row=el.closest('#cmpList .crow');if(row)cell=row.querySelector('.cc.r');}
+  myDragMark();D.tgt=null;if(!cell)return;const tid=cell.dataset.id;
+  if(tid==='base'||tid==='goddess'){const fr=myCmpFree(),last=fr[fr.length-1];if(!last||last===D.id)return;D.tgt=last;D.after=true;const lc=$('cmpList').querySelector(`.cc.r[data-id="${last}"]`);if(lc)lc.classList.add('dropA');return;}
+  if(tid===D.id||!myCmpMovable(tid))return;const r=cell.getBoundingClientRect();D.after=D.y>r.top+r.height/2;D.tgt=tid;cell.classList.add(D.after?'dropA':'dropB');}
+function myDragEnd(ok){const D=MY_DRAG;MY_DRAG=null;if(!D)return;cancelAnimationFrame(D.raf);D.g.remove();D.cell.classList.remove('dragging');myDragMark();
+  if(!ok||!D.tgt||!MY_CMP)return;const o=MY_CMP.plan.order,i=o.indexOf(D.id);if(i<0)return;o.splice(i,1);let j=o.indexOf(D.tgt);if(j<0){o.splice(i,0,D.id);return;}if(D.after)j++;o.splice(j,0,D.id);MY_CMP.moved.add(D.id);
+  const sc=$('scrMyCmp'),st=sc.scrollTop;myRenderCmp();sc.scrollTop=st;MY_CMP.sel=D.id;myCmpHl();}
+/* ---- 説明と 見た目 ---- */
+(function(){const p=$('scrMyCmp').querySelector('.cmpIntro');if(p)p.innerHTML=`左が いま、右が あたらしい 案。<b>≡</b> を おさえて うごかす・「けす」で けす・<b>3秒 長押し</b>で 大きく（上下スワイプ か ◀ ▶ で その 列の 並びで つぎつぎ）。
+<details class="cmpWhy"><summary>並べかたの 考えかた</summary><b>1〜11は 固定</b>。そのあとは 顔・頭身が にている グループを <b>顔が 若く 見える（頭が 大きい）グループ</b>から ならべ、グループの 中は 布が 多い → すけない 順。ほぼ 同じ 絵は となりに。最後は 素体シリーズ → 女神様。
+「衣装123」のような 名前で ない 衣装を けすと、よく にている「衣装◯◯◯」の 衣装が その 名前を ひきつぎます。</details>
+<span class="cmpKey"><span class="candT">削除候補</span> にている うち 画質が ひくい ほう　<span class="goodT">◎画質</span> 画質が よい ほう</span>`;
+  const st=document.createElement('style');st.id='v016-cmp';st.textContent=`#cmpCounts{font-size:13px;text-align:left;margin:4px 0;color:var(--ink);line-height:1.5}#cmpCounts b{color:var(--wine,#8e2f45);font-size:14px}
+#cmpList .cc{position:relative;align-items:stretch;gap:5px;padding:3px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;font-size:12.5px}
+#cmpList .cc .cimg{position:relative;flex:none;width:64px;height:68px;border-radius:7px;background:#fff;overflow:hidden}
+#cmpList .cc .cimg img.th{width:64px;height:68px;object-fit:contain;-webkit-touch-callout:none;pointer-events:none}
+#cmpList .cc .cno{position:absolute;top:1px;left:1px;display:flex;gap:1px;align-items:center;pointer-events:none}#cmpList .cc .cno .ordNo{font-size:10.5px;padding:0 4px;margin:0;box-shadow:0 0 0 1.5px #fff}
+#cmpList .cc .tFav{color:#d23b62;font-size:12px;line-height:1;text-shadow:0 0 2px #fff,0 0 2px #fff}
+#cmpList .cc .ct{flex:1;align-self:center}#cmpList .cc small.inh{color:#6b3fa0;font-weight:bold}
+#cmpList .crow,#cmpList .cdiv{grid-template-columns:minmax(0,.84fr) minmax(0,1.16fr)!important}.cmpCols{grid-template-columns:minmax(0,.84fr) minmax(0,1.16fr)!important}
+#cmpList .cc .cside{flex:none;width:24px;display:flex}
+#cmpList .cc .cdrag{width:24px;flex:1;min-height:44px;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:bold;color:#8e6a3a;background:#f3e6c8;border-radius:6px;touch-action:none;cursor:grab}
+#cmpList .cc .cdel{position:absolute;left:1px;bottom:1px;display:flex;align-items:center;gap:1px;font-size:10px;font-weight:bold;color:#8a3a3a;line-height:1;background:rgba(255,255,255,.88);border-radius:6px;padding:1px 3px 1px 1px}
+#cmpList .cc .cdel input{transform:scale(1.1);margin:0}
+#cmpList .cc.willDel{background:#f4ecec!important;border-color:#d9b9b9!important}#cmpList .cc.willDel .cimg img.th{opacity:.4}#cmpList .cc.willDel .nm{text-decoration:line-through;opacity:.6}
+.cmpWhy{font-size:13px;margin:3px 0}.cmpWhy summary{font-weight:bold;color:var(--wine,#8e2f45);cursor:pointer}
+#cmpList .cc.dragging{opacity:.35}#cmpList .cc.dropB{box-shadow:0 -4px 0 0 #2a7de1}#cmpList .cc.dropA{box-shadow:0 4px 0 0 #2a7de1}
+.cc.ghost{position:fixed;z-index:9000;pointer-events:none;opacity:.92;box-shadow:0 8px 22px rgba(0,0,0,.35);display:flex;align-items:center;gap:5px;border:2px solid #2a7de1;border-radius:9px;background:#fffdf6;padding:3px;font-size:12.5px}
+.cc.ghost .ct{flex:1;min-width:0;text-align:left;line-height:1.25}.cc.ghost .ct small{display:block;font-size:10.5px;color:#7a5a40}.cc.ghost .cdel{display:none}
+.cc.ghost .cimg{position:relative;width:64px;height:68px;flex:none}.cc.ghost img.th{width:64px;height:68px;object-fit:contain}.cc.ghost .cside{display:none}.cc.ghost .cno{position:absolute;top:1px;left:1px}
+#cmpList .cc.lp::after{content:'';position:absolute;left:3px;bottom:2px;height:4px;border-radius:2px;background:#2a7de1;width:0;animation:myLp ${(MY_CMP_LP-300)/1000}s linear .3s forwards}
+@keyframes myLp{to{width:calc(100% - 6px)}}
+#cmpList .cdiv{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:7px 0 1px}#cmpList .cdiv span:last-child{font-size:11.5px;font-weight:bold;color:#6b3fa0;border-bottom:2px dashed #c9b3e6;padding:0 2px}
+#artViewerName .ordNo{font-size:13px}#artViewerName .vSide{font-size:11px;color:#7a5a40;font-weight:normal}`;document.head.appendChild(st);})();
+/* ---- 並べかえ画面にも 件数 ---- */
+function myRenderOrder(){myRenderOrder14();const list=$('moList');if(!list)return;let el=$('moCounts');if(!el){el=document.createElement('div');el.id='moCounts';list.before(el);}
+  const ids=myOrderState().ids.filter(id=>CMAP[id]),s2=ids.filter(id=>CMAP[id].secret2).length,fav=ids.filter(id=>myFavHas(id)).length+(myFavHas('base')?1:0);
+  const cand=[...MY_CAND.keys()].filter(id=>ids.includes(id)).length,bd=myBuiltDeleted(),del=[...myDeletedIds()].filter(id=>!bd.has(id)).length;
+  el.innerHTML=`衣装 <b>${ids.length}</b>着＋素体 8 ・ 削除候補 <b>${cand}</b> ・ けす（実装まえ） <b>${del}</b> ・ ひみつ <b>${s2}</b>着＋素体 ・ お気に入り <b>${fav}</b>`;}
+(function(){const st=document.createElement('style');st.textContent='#moCounts{font-size:13px;text-align:left;margin:4px 0;color:var(--ink);line-height:1.5}#moCounts b{color:var(--wine,#8e2f45);font-size:14px}';document.head.appendChild(st);})();
+
+/* ============ v0.16 衣装えらびの 整理 ============
+   - 下の 小さな 絵: 番号は 絵の 左上、お気に入りの ♥ は 番号の 右、「ひみつ」は 右上。名前は 下。素体シリーズは「112〜」。
+   - えらんだ 衣装: ♡ お気に入り・なまえ・絵を なおす を 1行に。
+   - 「♡ お気に入り（件数）」（お気に入りだけ 表示）は「これに きめる」の 左に。 */
+function myOrdNum(c){if(c===BARE){const r=myOrdRange();return r?r[0]+'〜':'';}const n=myOrdNo(c.id);return n?String(n):'';}
+function myFavCount(){return ORDERED_COSTUMES().filter(c=>myFavHas(c===BARE?'base':c.id)).length;}
+function openWard(from){wardFrom=from;const list=myWardList();wardSel=list.some(c=>c.id===save.costume)?save.costume:(list[0]||CMAP.basic).id;showOnly('scrWard');$('scrWard').scrollTop=0;
+  const g=$('wardGrid');g.innerHTML='';loadImg(ATLAS.thumbs.file);const want=[];
+  myWardFavBar();
+  list.forEach(c=>{const shut=!c.special&&c!==BARE&&!cosOpen(c);const d=document.createElement('button');
+    d.className='cos'+(c.id===wardSel?' on':'')+(c.special&&!c.secret2?' lock':'')+(shut?' locked':'');d.dataset.id=c.id;
+    const im=myThImg();im.loading=want.length<12?'eager':'lazy';d.appendChild(im);want.push([thumbId(c.id),im]);
+    const no=myOrdNum(c),tb=document.createElement('div');tb.className='tTop';tb.innerHTML=(no?`<span class="ordNo">${no}</span>`:'')+(myFavHas(c===BARE?'base':c.id)?'<span class="tFav">♥</span>':'');d.appendChild(tb);
+    if(c===BARE||c.secret2){const s2=document.createElement('span');s2.className='s2c tS2';s2.textContent='ひみつ';d.appendChild(s2);}
+    const s=document.createElement('div');s.className='cn';s.innerHTML=shut?'？？？':myEsc0(c.name).replace('\n','<br>');d.appendChild(s);
+    const q=condText(c);if(shut&&q&&c.pts==null&&c.unlock!==0){const t=document.createElement('div');t.className='cq'+(c.pts!=null?' pt':'');t.textContent=(shut?'🔒 ':'')+q;d.appendChild(t);}
+    d.onclick=()=>selectWard(c.id);g.appendChild(d);});
+  if(!list.length)g.innerHTML='<div class="favNone">お気に入りの 衣装は まだ ありません。<br>衣装を えらんで「♡ お気に入り」を おしてね。</div>';
+  const ib=$('btnWardImport');if(ib)ib.classList.toggle('hidden',!secret2Open());
+  sizeWardPrev();if(list.length)selectWard(wardSel);myThumbFill(want);}
+/* 「♡ お気に入り（件数）」＝ お気に入りだけ 表示。「これに きめる」の 左 */
+function myWardFavBar(){const ok=$('btnWardOk');let row=$('wardOkRow');if(!row){row=document.createElement('div');row.id='wardOkRow';ok.before(row);row.appendChild(ok);}
+  let b=$('wardFavOnly');if(!b){b=document.createElement('button');b.id='wardFavOnly';row.prepend(b);}
+  const on=myFavOnly('ward'),n=myFavCount();b.className='favOnly'+(on?' on':'');b.textContent=(on?'♥':'♡')+' お気に入り（'+n+'）';
+  b.setAttribute('aria-label',on?'お気に入りだけ 表示中（おすと ぜんぶ 表示）':'お気に入りだけ 表示');b.onclick=()=>{myFavOnlySet('ward',!myFavOnly('ward'));openWard(wardFrom);};
+  const old=$('wardFavBar');if(old)old.remove();}
+/* えらんだ 衣装: ♡ お気に入り・なまえ・絵を なおす を 1行に */
+function myWardFav(id){const k=id==='base'?'base':id;if(!CMAP[id]&&id!=='base')return;const wi=$('wardInfo'),sm=wi&&wi.querySelector('.wardSummary');if(!sm)return;
+  const row=document.createElement('div');row.className='wardActs';
+  const b=document.createElement('button');b.className='favBtn'+(myFavHas(k)?' on':'');b.id='wardFavBtn';b.textContent=myFavHas(k)?'♥ お気に入り':'♡ お気に入り';row.appendChild(b);
+  wi.querySelectorAll('.myWardBtns').forEach(x=>{[...x.childNodes].forEach(ch=>row.appendChild(ch));x.remove();});
+  const art=row.querySelector('#myWardArt');if(art)art.textContent='絵を なおす';
+  sm.after(row);
+  b.onclick=()=>{const on=myFavToggle(k);b.classList.toggle('on',on);b.textContent=on?'♥ お気に入り':'♡ お気に入り';
+    const t=$('wardGrid').querySelector(`.cos[data-id="${id}"] .tTop`);if(t){let m=t.querySelector('.tFav');if(on&&!m){m=document.createElement('span');m.className='tFav';m.textContent='♥';t.appendChild(m);}else if(!on&&m)m.remove();}
+    myWardFavBar();toast(on?'お気に入りに しました':'お気に入りから はずしました',1.6);};}
+(function(){const st=document.createElement('style');st.id='v016-ward';st.textContent=`#scrWard #wardGrid .cos{position:relative}
+#wardGrid .cos .tTop{position:absolute;top:3px;left:3px;display:flex;gap:2px;align-items:center;z-index:1;pointer-events:none}
+#wardGrid .cos .tTop .ordNo{font-size:11px;padding:0 4px;margin:0;box-shadow:0 0 0 1.5px #fff}
+#wardGrid .cos .tFav{color:#d23b62;font-size:13px;line-height:1;text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 2px #fff}
+#wardGrid .cos .tS2{position:absolute;top:3px;right:3px;margin:0;font-size:9.5px;padding:0 3px;z-index:1;pointer-events:none}
+#wardGrid .cos .favMark{display:none}
+#wardInfo .wardActs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;margin:3px 0}
+#wardInfo .wardActs .favBtn{margin:0}#wardInfo .wardActs .btn{width:auto;margin:0;min-height:32px;padding:2px 12px;font-size:14px}
+#wardInfo .wardActs .wardPtsInline{font-size:12px}
+#wardOkRow{display:flex;gap:6px;align-items:stretch;margin-top:6px}#wardOkRow #btnWardOk{flex:1;width:auto;margin:0}
+#wardOkRow .favOnly{flex:none;border-radius:14px;min-height:0;padding:2px 10px;font-size:14px;white-space:nowrap}`;document.head.appendChild(st);})();
 
 async function boot(){
   registerBuiltinMy();await myCostumesInit();myLayoutSync();applyCostumeLayout();loadSave();resize();$('titleVer').textContent=VERSION;$('verTag').textContent=`やっこの冒険 ${VERSION}`;
