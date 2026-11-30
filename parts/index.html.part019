@@ -3,7 +3,7 @@ OCG7ALbjclGXpYdZh0BUy1VaAEUIgAhONHfdfjZm6666b1abdOfC5IQ90h/203tt45LZ9zmzPwMVEgng
 
 <script>
 'use strict';
-const VERSION='v0.21', VERSION_NAME='実装順で 見られる版';
+const VERSION='v0.24', VERSION_NAME='四角い ルーペの 版';
 /* Runtime CSS keeps earlier embedded asset chunks byte-identical to v0.5. */
 const wardLayoutV08=document.createElement('style');wardLayoutV08.id='v08-ward-layout';wardLayoutV08.textContent=`
 @media (orientation:portrait) {
@@ -3312,7 +3312,7 @@ $('miMake').onclick=async()=>{const ids=[...$('miList').querySelectorAll('label:
     const pkg=await myMakePackage(ids,ver,(m,f)=>myBusy(true,m,f));myLastPkg=pkg;myBusy(false);myShowPackage(pkg);}
   catch(e){console.error(e);myBusy(false);toast('つくれませんでした<br><small>'+String(e&&e.message||e).slice(0,120)+'</small>',7);}};
 function myFmtMB(n){return(n/1048576).toFixed(1)+'MB';}
-function myShowPackage(pkg){const o=$('miOut');o.classList.remove('hidden');const files=pkg.parts.map(p=>p.name).concat('index.html.sha256');
+function myShowPackage21(pkg){const o=$('miOut');o.classList.remove('hidden');const files=pkg.parts.map(p=>p.name).concat('index.html.sha256');
   o.innerHTML=`<p><b>${pkg.ver}</b> の 実装パッケージが できました（${myEsc(myPkgSummary(pkg))}）。${pkg.newBytes<pkg.oldBytes?`<br>ファイルは ${myFmtMB(pkg.oldBytes)} → <b>${myFmtMB(pkg.newBytes)}</b> に 小さく なります。`:''}</p>
    <div id="miFiles"></div>
    <button class="btn" id="miSaveAll">まとめて 保存する</button>
@@ -3518,7 +3518,7 @@ const myOrderScr=document.createElement('div');myOrderScr.id='scrMyOrder';myOrde
  <div id="moBar" class="hidden"></div>
  <div id="moList"></div>
  <div id="moDel"></div>
- <div class="mcRow" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button class="btn sub moSmall" id="moNum">番号を ふりなおす…</button><button class="btn sub moSmall" id="moBuilt">公開中の 並びに もどす</button><button class="btn sub moSmall" id="moDefault">最初の 並び（第3稿）に もどす</button></div>
+ <div class="mcRow" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button class="btn sub moSmall" id="moNum">番号を ふりなおす…</button><button class="btn sub moSmall" id="moBuilt">公開中の 並びに もどす</button><button class="btn sub moSmall" id="moDefault">初期の 並びに もどす</button></div>
 </div>`;
 document.getElementById('game').appendChild(myOrderScr);SCREENS.push('scrMyOrder');
 const myOrderStyle=document.createElement('style');myOrderStyle.textContent=`.moRow .del{flex:0 0 auto;width:auto!important;min-width:0!important;min-height:36px;padding:2px 10px!important;font-size:13px!important;margin:0!important;white-space:nowrap}
@@ -3568,7 +3568,7 @@ $('moNum').onclick=async()=>{const k=await myChoose('番号を どう ふりな�
   const st=myOrderState();mySaveLayoutDraft(st.ids,st.s2,{numbers:k===2?{}:myRenumberPlan(k)});myRenderOrder();toast('番号を ふりなおしました',2.2);};
 $('moBack').onclick=()=>{moSel=null;showOnly(null);openMyImport({from:moFrom});};
 $('moBuilt').onclick=async()=>{if(!await myAsk('この端末の 並べかえ・けす・番号の 変更を やめて、公開中の 版に もどしますか？','もどす','やめる'))return;try{localStorage.removeItem(LAYOUT_KEY);}catch(e){}applyCostumeLayout();moSel=null;myRenderOrder();};
-$('moDefault').onclick=async()=>{if(!await myAsk('最初の 並び（v0.8.1 第3稿）と 最初の 第2のひみつに もどしますか？<br><small>けした 衣装と 番号は そのまま。実装すると 次の版にも 入ります</small>','もどす','やめる'))return;
+$('moDefault').onclick=async()=>{if(!await myAsk('初期の 並び（いちばん 最初の 公開版 v0.8.1 の 並び）と 初期の ひみつの 設定に もどしますか？<br><small>けした 衣装と 番号は そのまま。実装すると 次の版にも 入ります</small>','もどす','やめる'))return;
   const s2={};for(const c of [...COSTUMES,...MY_COSTUMES])if(c&&!c.special)s2[c.id]=mySecret2Default(c.id);mySaveLayoutDraft(myDefaultOrder(),s2,{bare:null});moSel=null;myRenderOrder();};
 
 /* ---- GitHub 自動配置 ---- */
@@ -3878,7 +3878,7 @@ function myBatchThumb(f){const t=document.createElement('canvas');if(!f.thumb){t
     const m=Math.max(6,0.05*Math.max(x1-x0,y1-y0));x0=Math.max(0,Math.floor(x0-m));y0=Math.max(0,Math.floor(y0-m));x1=Math.min(T.width,Math.ceil(x1+m));y1=Math.min(T.height,Math.ceil(y1+m));
     if(x1-x0<8||y1-y0<8){x0=0;y0=0;x1=T.width;y1=T.height;}}
   t.width=Math.round(x1-x0);t.height=Math.round(y1-y0);t.getContext('2d').drawImage(T,x0,y0,x1-x0,y1-y0,0,0,t.width,t.height);return t;}
-function myBatchFront(g,cv){/* カードの 正面（立ち絵か いちばん 正面らしい 人物）。キャンバスは 表示の 2〜3倍 */const x=cv.getContext('2d');x.clearRect(0,0,cv.width,cv.height);let best=null;
+function myBatchFront21(g,cv){/* カードの 正面（立ち絵か いちばん 正面らしい 人物）。キャンバスは 表示の 2〜3倍 */const x=cv.getContext('2d');x.clearRect(0,0,cv.width,cv.height);let best=null;
   for(const m of g.members){const f=MB.files[m.file];for(const fg of (f.res&&f.res.figs||[]))if(fg){const sc=(m.role==='portrait'?10:0)+fg.feat.sym+fg.feat.face;if(!best||sc>best.sc)best={fg,sc};}}
   if(!best)return;const fg=best.fg,c=document.createElement('canvas');c.width=fg.w;c.height=fg.h;c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(fg.data),fg.w,fg.h),0,0);
   const pad=6,k=Math.min((cv.width-pad*2)/fg.w,(cv.height-pad*2)/fg.h);x.imageSmoothingQuality='high';x.drawImage(c,(cv.width-fg.w*k)/2,(cv.height-fg.h*k)/2,fg.w*k,fg.h*k);c.width=1;}
@@ -4822,7 +4822,7 @@ function myBatchNoHtml20(g,gi){if(g.status==='done'&&g.savedId&&CMAP[g.savedId])
    - おしらせ（toast）は 指を とおす（下の ボタンが そのまま おせる）。タイトル画面では タイトルの 札の すぐ下に 出して、下の ボタンに かさねない。
    - CSS は 実行時に 足す（window.__ASSETS より 前の HTML は 変えない）。 */
 var MY_LP_MS=10000,myLp=null,myLpLong=false;
-function mySecret2Unlock(){
+function mySecret2Unlock21(){
   if(save.baseNUnlocked){toast('🌸 ふたつめの ひみつは もう 解放ずみだよ',3);return;}
   if(!save.allCos)save.allCos=true;
   save.baseNUnlocked=true;if(MOVED_BASE_IDS.includes(save.pendingBaseArt)){save.baseArt=save.pendingBaseArt;delete save.pendingBaseArt;}
@@ -5318,7 +5318,7 @@ function myBatchNoHtml(){MY_NUM_CAT++;try{return myBatchNoHtml20.apply(this,argu
 function mySortLabel(){return mySortImpl()?'並び：実装順':'並び：分類順';}
 function myWardFav(id){myWardFav20(id);try{myWardSortChip();}catch(e){}}
 /* 衣装えらび: ★ の 行の 右に「並び」 */
-function myWardSortChip(){const inf=$('wardInfo');if(!inf)return;let b=$('wardSortBtn');if(!b){b=document.createElement('button');b.id='wardSortBtn';}
+function myWardSortChip21(){const inf=$('wardInfo');if(!inf)return;let b=$('wardSortBtn');if(!b){b=document.createElement('button');b.id='wardSortBtn';}
   b.className='sortChip'+(mySortImpl()?' on':'');b.textContent=mySortLabel();b.setAttribute('aria-label','並び順を 切りかえる（分類順・実装順）');
   b.onclick=()=>{try{b.blur();}catch(e){}mySortSet(!mySortImpl());const sel=wardSel;openWard(wardFrom);if(sel&&myWardList().some(c=>(c===BARE?'base':c.id)===sel))selectWard(sel);setTimeout(()=>{const i=$('wardInfo');if(i)i.scrollTop=0;},60);toast(mySortImpl()?'実装した 順に 並べました（番号も 実装の 番号）':'分類の 順に 並べました',2);};
   const st=inf.querySelector('.stars');if(st){let line=st.parentElement&&st.parentElement.classList.contains('wardStarLine')?st.parentElement:null;if(!line){line=document.createElement('div');line.className='wardStarLine';st.before(line);line.appendChild(st);}line.appendChild(b);}else inf.appendChild(b);}
@@ -5346,7 +5346,7 @@ var MY_LAB_H=-1;
 function myTitleLabel1(){myTitleLabel1_20();const el=$('titleCosLabel');const h=el&&el.style.display!=='none'?el.offsetHeight:0;if(h!==MY_LAB_H){const first=MY_LAB_H<0;MY_LAB_H=h;if(!first||h>0)requestAnimationFrame(()=>{try{drawTitleChar0();}catch(e){}});}}
 /* ---- ⑤ やり直し・見えない 衣装 ---- */
 function cosOpen(c){if(c&&c.mine&&!c.builtin&&!secret2Open())return false;return cosOpen20(c);}
-function myCosGuard(){if(typeof save==='undefined'||!save)return;const id=save.costume;let ok;
+function myCosGuard21(){if(typeof save==='undefined'||!save)return;const id=save.costume;let ok;
   if(id==='base')ok=secret2Open();else{const c=CMAP[id];ok=!!c&&cosOpen(c)&&ORDERED_COSTUMES().includes(c);}
   if(!ok){save.costume='basic';try{writeSave();}catch(e){}}}
 function toTitle(){try{myCosGuard();}catch(e){}return toTitle20.apply(this,arguments);}
@@ -5357,6 +5357,135 @@ function openWard(from){try{myCosGuard();}catch(e){}return openWard20(from);}
 .sortChip{font:inherit;font-size:12.5px;font-weight:700;padding:0 9px;border-radius:11px;border:1.5px solid #d9b98a;background:#fffaf0;color:#7a3b1e;min-height:0;line-height:1.35;margin:0;flex:0 0 auto}
 .manFavBar{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .sortBtn.on,.sortChip.on{background:#fbe7c8;border-color:#c99a4a;color:#7a3b1e}`;document.head.appendChild(st);})();
+
+
+/* ============ v0.22 タイトルの ボタン・並びの ボタンの 場所・ことばの 見なおし ============
+   ① タイトルの 下の ボタン 3行を いちばん ひくい 行（36px）に そろえて 下に よせる → 主人公の わくが ひろがり 主人公が 大きく なる。
+   ③ 並びの 見なおし: 見出しと「この 案に する」「うごく ものだけ」を 1行に。
+   ④「並び：分類順／実装順」を 衣装えらびの 大きな 絵の 左上へ（管理者モードでは 下の 情報が スクロールで かくれて 見えなかった）。
+     並べかえのもどす ボタンの ことばを「初期の 並びに もどす」に。
+   ② 実装の 画面に「Claude に 直しを たのむ とき」の 説明。
+   ⑦ まとめて とりこむ: 一覧の「正面（自動）」を 8方向の わりあて（確認画面・実装と 同じ assign）の 正面に。
+      まえは「左右対称＋肌色」で えらんで いて、金髪など 肌に 近い 色の 髪の 背面を 正面と まちがえた。
+   ⑧ ふたつめの ひみつは ひとつめも ふくむ: ふたつめの しるし（baseNUnlocked）だけ ある セーブ（古い 版の 素体の 記録など）でも 全ての 衣装を ひらく。
+      まえは 長押し しても「もう 解放ずみ」で おわり、ふつうの 衣装が 見えなかった。 */
+function myWardSortChip(){const st=$('wardPinchStage');if(!st)return;let b=$('wardSortBtn');if(!b){b=document.createElement('button');b.id='wardSortBtn';
+    ['pointerdown','touchstart','mousedown'].forEach(ev=>b.addEventListener(ev,e=>e.stopPropagation(),{passive:true}));}
+  b.className='sortChip'+(mySortImpl()?' on':'');b.textContent=mySortLabel();b.setAttribute('aria-label','並び順を 切りかえる（分類順・実装順）');
+  b.onclick=e=>{e.stopPropagation();try{b.blur();}catch(_){}mySortSet(!mySortImpl());const sel=wardSel;openWard(wardFrom);if(sel&&myWardList().some(c=>(c===BARE?'base':c.id)===sel))selectWard(sel);toast(mySortImpl()?'実装した 順に 並べました（番号も 実装の 番号）':'分類の 順に 並べました',2);};
+  if(b.parentElement!==st)st.appendChild(b);}
+function myIsPcVer(v){return/^v\d+\.\d+$/.test(String(v||''));}
+function myShowPackage(pkg){const r=myShowPackage21.apply(this,arguments);
+  const add=()=>{try{const o=$('miOut');if(!o)return;const old=$('miHand');if(old)old.remove();const prev=myIsPcVer(VERSION)?'':`<br>いまの 版 <b>${myEsc(VERSION)}</b> も ゲームの 中で 作った 版なので、その ときの zip も いっしょに 添付してください。`;
+    const d=document.createElement('div');d.id='miHand';d.className='miHand';
+    d.innerHTML=`<b>🤝 Claude に 直しを たのむ とき</b><br>GitHub を Claude に つないで いれば、「${myEsc(pkg.ver)} を 配置した」と 伝える だけで 大丈夫です。<br>つないで いない ときは、上の zip（ぜんぶ）を「ファイル」に 保存して、チャットに 添付してください。${prev}`;
+    const sa=$('miSaveAll');if(sa)sa.after(d);else o.appendChild(d);}catch(e){console.warn(e);}};
+  Promise.resolve(r).then(add);return r;}
+(function(){const st=document.createElement('style');st.id='v022';st.textContent=`#titleBtns .btn,#titleBtns #btnTutorial,#titleBtns #btnWalk,#titleBtns .row4 .btn{min-height:36px;height:36px;margin-top:3px;padding-top:0;padding-bottom:0;line-height:1.1}
+#titleBtns #btnAdventure{font-size:clamp(19px,5.6vw,22px);letter-spacing:.06em}
+#wardPinchStage{position:relative}
+#wardPinchStage #wardSortBtn{position:absolute;left:2px;top:2px;z-index:3}
+.cmpHead h2{white-space:nowrap;font-size:clamp(20px,6.2vw,26px)}
+.cmpHead .btn{flex:0 0 auto;width:auto;min-width:0;padding:0 18px}
+.cmpBtns .btn{white-space:nowrap;font-size:clamp(15px,4.4vw,18px);min-height:44px;padding:0 6px;letter-spacing:-.01em;min-width:0}
+.miHand{margin:10px 0 4px;padding:8px 10px;border:1.5px dashed #c9a24a;border-radius:10px;background:#fffaf0;font-size:14px;line-height:1.55}`;document.head.appendChild(st);})();
+function myBatchFrontFig(g){if(g._front&&g._front.n===g.members.length)return g._front.fg;let fg=null;
+  try{const pm=g.members.find(m=>m.role==='portrait');if(pm){const f=MB.files[pm.file];const F=(f.res&&f.res.figs||[]).filter(Boolean);
+      fg=F.reduce((a,b)=>!a||b.feat.face+b.feat.sym>a.feat.face+a.feat.sym?b:a,null);}
+    if(!fg){const F=[];for(const m of g.members){const f=MB.files[m.file];for(const x of (f.res&&f.res.figs||[]))if(x)F.push(x);}
+      if(F.length>=3&&typeof MY_ENG!=='undefined'&&MY_ENG.assign){const fr=MY_ENG.assign(F.map(x=>x.feat));const d0=fr&&fr[0];if(d0&&d0.fig!=null&&d0.fig>=0&&F[d0.fig])fg=F[d0.fig];}
+      if(!fg&&F.length)fg=F.reduce((a,b)=>{const sc=x=>x.feat.eye*40+x.feat.face+x.feat.sym*0.3;return!a||sc(b)>sc(a)?b:a;},null);}}catch(e){console.warn(e);}
+  g._front={n:g.members.length,fg};return fg;}
+function myBatchFront(g,cv){const fg=myBatchFrontFig(g);if(!fg)return myBatchFront21(g,cv);const x=cv.getContext('2d');x.clearRect(0,0,cv.width,cv.height);
+  const c=document.createElement('canvas');c.width=fg.w;c.height=fg.h;c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(fg.data),fg.w,fg.h),0,0);
+  const pad=6,k=Math.min((cv.width-pad*2)/fg.w,(cv.height-pad*2)/fg.h);x.imageSmoothingQuality='high';x.drawImage(c,(cv.width-fg.w*k)/2,(cv.height-fg.h*k)/2,fg.w*k,fg.h*k);c.width=1;}
+function myS2Implies(){if(typeof save!=='undefined'&&save&&save.baseNUnlocked&&!save.allCos){save.allCos=true;try{syncOwned();}catch(e){}try{writeSave();}catch(e){}return true;}return false;}
+function myCosGuard(){myS2Implies();return myCosGuard21();}
+function mySecret2Unlock(){if(save.baseNUnlocked&&!save.allCos){myS2Implies();try{sfx('star');}catch(e){}
+    toast(`🌸 ふたつめの ひみつ！<br>${COSTUMES.filter(c=>c.secret2).length}着の衣装と 素体（ハードモード／絵 8しゅるい）が つかえるよ`,6.2);try{drawTitleChar();}catch(e){}return;}
+  return mySecret2Unlock21();}
+
+
+/* ============ v0.23 ルーペ（拡大鏡） ============
+   タイトルの 主人公・衣装えらびの 大きな 絵・マニュアルの 衣装の 絵 を 1秒 長押し（指を ほぼ うごかさない）すると 大きな まるい ルーペが 指の 上に 出る。
+   指を うごかすと ルーペも ついてくる。はなすと きえる。ルーペの あいだは 下の 絵は うごかない（回転・移動・スクロール しない）。はなした あとの タップ（絵を 見る など）も しない。
+   1秒 より 前に 指を うごかす・2本目の 指 → いつもどおり（回転・ピンチ・スクロール）。 */
+const MY_LOUPE_MS=1000,MY_LOUPE_MAG=2.2;
+var myLo=null,myLoEat=false,myLoRaf=0;
+function myLoTarget(t){if(!t||!t.closest)return null;const a=t.closest('#titleChar,#wardPrev');if(a)return a;
+  const p=t.closest('#manBody .manualCostumePic');return p?p.querySelector('img.manualTitleArt'):null;}/* マニュアルの 絵は pointer-events:none なので わく（.manualCostumePic）で うける */
+function myLoCanvas(){let c=$('myLoupe');if(!c){c=document.createElement('canvas');c.id='myLoupe';c.setAttribute('aria-hidden','true');document.body.appendChild(c);}return c;}
+function myLoHide(){const c=$('myLoupe');if(c)c.style.display='none';}
+function myLoEnd(){if(myLo&&myLo.t)clearTimeout(myLo.t);myLo=null;myLoHide();}
+function myLoBlit(x,src,W,H,sx,sy,sw,sh,dw,dh){const x0=Math.max(0,sx),y0=Math.max(0,sy),x1=Math.min(W,sx+sw),y1=Math.min(H,sy+sh);if(x1<=x0||y1<=y0)return;
+  const kx=dw/sw,ky=dh/sh;x.drawImage(src,x0,y0,x1-x0,y1-y0,(x0-sx)*kx,(y0-sy)*ky,(x1-x0)*kx,(y1-y0)*ky);}
+function myLoDraw23(){myLoRaf=0;if(!myLo||!myLo.on)return;const el=myLo.el,r=el.getBoundingClientRect();if(!r.width||!r.height||!el.isConnected){myLoEnd();return;}
+  const D=Math.round(Math.min(innerWidth*0.56,240)),dpr=Math.min(window.devicePixelRatio||1,3),c=myLoCanvas(),P=Math.round(D*dpr);
+  if(c.width!==P){c.width=P;c.height=P;c.style.width=D+'px';c.style.height=D+'px';}
+  let cx=myLo.x,cy=myLo.y-D/2-40;if(cy-D/2<4)cy=myLo.y+D/2+40;
+  cx=Math.max(D/2+4,Math.min(innerWidth-D/2-4,cx));cy=Math.max(D/2+4,Math.min(innerHeight-D/2-4,cy));
+  c.style.left=Math.round(cx-D/2)+'px';c.style.top=Math.round(cy-D/2)+'px';c.style.display='block';
+  const x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,P,P);x.save();x.beginPath();x.arc(P/2,P/2,P/2-1,0,Math.PI*2);x.clip();
+  x.fillStyle='#fffaf2';x.fillRect(0,0,P,P);
+  let W,H,sx,sy,k;/* k: 画面の 1px あたりの 元の 画素 */
+  if(el.tagName==='CANVAS'){W=el.width;H=el.height;k=W/r.width;sx=(myLo.x-r.left)*k;sy=(myLo.y-r.top)*(H/r.height);}
+  else{W=el.naturalWidth;H=el.naturalHeight;if(!W){x.restore();return;}const fit=getComputedStyle(el).objectFit;let s,ox=0,oy=0;
+    if(fit==='contain'||fit==='scale-down'){s=Math.min(r.width/W,r.height/H);ox=(r.width-W*s)/2;oy=(r.height-H*s)/2;}
+    else if(fit==='cover'){s=Math.max(r.width/W,r.height/H);ox=(r.width-W*s)/2;oy=(r.height-H*s)/2;}else s=r.width/W;
+    k=1/s;sx=(myLo.x-r.left-ox)*k;sy=(myLo.y-r.top-oy)*k;}
+  const v=D/MY_LOUPE_MAG*k;x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
+  try{myLoBlit(x,el,W,H,sx-v/2,sy-v/2,v,v,P,P);}catch(e){}
+  x.restore();x.lineWidth=3*dpr;x.strokeStyle='#c9a24a';x.beginPath();x.arc(P/2,P/2,P/2-1.5*dpr,0,Math.PI*2);x.stroke();}
+function myLoKick(){if(!myLoRaf)myLoRaf=requestAnimationFrame(myLoDraw);}
+document.addEventListener('pointerdown',e=>{if(!e.isTrusted)return;
+  if(myLo&&myLo.id!==e.pointerId){if(!myLo.on)myLoEnd();return;}/* 2本目の 指 → ピンチ など いつもどおり */
+  const el=myLoTarget(e.target);if(!el||e.button>0)return;myLoEnd();
+  const s={id:e.pointerId,x0:e.clientX,y0:e.clientY,x:e.clientX,y:e.clientY,el,on:false,t:0};
+  s.t=setTimeout(()=>{if(myLo!==s)return;s.t=0;s.on=true;
+    try{el.dispatchEvent(new PointerEvent('pointercancel',{pointerId:s.id,bubbles:true,pointerType:e.pointerType}));}catch(_){}/* 下の 絵の ドラッグを やめさせる */
+    myLoDraw();},MY_LOUPE_MS);myLo=s;},true);
+document.addEventListener('pointermove',e=>{if(!e.isTrusted||!myLo||e.pointerId!==myLo.id)return;
+  if(!myLo.on){if(Math.hypot(e.clientX-myLo.x0,e.clientY-myLo.y0)>10)myLoEnd();return;}
+  myLo.x=e.clientX;myLo.y=e.clientY;e.stopPropagation();e.preventDefault();myLoKick();},true);
+['pointerup','pointercancel'].forEach(k=>document.addEventListener(k,e=>{if(!e.isTrusted||!myLo||e.pointerId!==myLo.id)return;const was=myLo.on;myLoEnd();
+  if(was){e.stopPropagation();myLoEat=true;setTimeout(()=>{myLoEat=false;},450);}},true));
+document.addEventListener('click',e=>{if(myLoEat){myLoEat=false;e.stopPropagation();e.preventDefault();}},true);
+document.addEventListener('touchmove',e=>{if(myLo&&myLo.on){e.preventDefault();e.stopPropagation();}},{capture:true,passive:false});
+document.addEventListener('contextmenu',e=>{if(myLoTarget(e.target))e.preventDefault();},true);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)myLoEnd();});
+window.addEventListener('scroll',()=>{if(myLo&&!myLo.on)myLoEnd();},true);
+(function(){const st=document.createElement('style');st.id='v023';st.textContent=`#myLoupe{position:fixed;z-index:80;display:none;pointer-events:none;border-radius:50%;box-shadow:0 6px 22px rgba(60,30,40,.35)}
+#titleChar,#wardPrev,#manBody .manualCostumePic,#manBody img.manualTitleArt{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}`;document.head.appendChild(st);})();
+
+
+/* ============ v0.24 四角い ルーペ ============
+   v0.23 の まるい ルーペ（myLoDraw23）を 縦長の 四角（角は 少し まるい）に。大きさ: はば 画面の 62%・最大 270px、高さは はばの 2倍（画面に おさまる まで）。
+   置き場所（指で かくれない ように 指から 56px はなす）: ① 指の 上 → ② よこ（まん中より 右なら 左・左の はしなら 右）→ ③ 画面の 上の 角（同じ がわ）。
+   指の 下は 指と 手で かくれる ので 出さない。 */
+const MY_LO_GAP=56,MY_LO_R=14;
+function myLoSize(){const w=Math.round(Math.min(innerWidth*0.62,270));return[w,Math.round(Math.min(w*2,innerHeight-8))];}
+function myLoPlace(x,y,W,H){const M=4,G=MY_LO_GAP,iw=innerWidth,ih=innerHeight,cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+  if(y-G-H>=M)return[cl(x-W/2,M,iw-W-M),y-G-H];/* ① 指の 上 */
+  const t=cl(y-H/2,M,ih-H-M),pref=x>=iw*0.35?'LR':'RL';/* 指の 下は 手で かくれやすい ので つかわない。まん中なら 左（右手の 親指は 右下に のびる）*/
+  for(const d of pref){if(d==='L'&&x-G-W>=M)return[x-G-W,t];if(d==='R'&&x+G+W<=iw-M)return[x+G,t];}/* ② よこ */
+  return[pref[0]==='L'?M:iw-W-M,M];}/* ③ 上の 角（指から とおい ほう）*/
+function myLoPath(x,w,h,r){x.beginPath();x.moveTo(r,0);x.lineTo(w-r,0);x.arcTo(w,0,w,r,r);x.lineTo(w,h-r);x.arcTo(w,h,w-r,h,r);x.lineTo(r,h);x.arcTo(0,h,0,h-r,r);x.lineTo(0,r);x.arcTo(0,0,r,0,r);x.closePath();}
+function myLoDraw(){myLoRaf=0;if(!myLo||!myLo.on)return;const el=myLo.el,r=el.getBoundingClientRect();if(!r.width||!r.height||!el.isConnected){myLoEnd();return;}
+  const [SW,SH]=myLoSize(),dpr=Math.min(window.devicePixelRatio||1,3),c=myLoCanvas(),PW=Math.round(SW*dpr),PH=Math.round(SH*dpr);
+  if(c.width!==PW||c.height!==PH){c.width=PW;c.height=PH;c.style.width=SW+'px';c.style.height=SH+'px';}
+  const [L,T]=myLoPlace(myLo.x,myLo.y,SW,SH);c.style.left=Math.round(L)+'px';c.style.top=Math.round(T)+'px';c.style.display='block';
+  const x=c.getContext('2d'),R=MY_LO_R*dpr,bw=3*dpr;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,PW,PH);x.save();myLoPath(x,PW,PH,R);x.clip();
+  x.fillStyle='#fffaf2';x.fillRect(0,0,PW,PH);
+  let W,H,sx,sy,k;/* k: 画面の 1px あたりの 元の 画素 */
+  if(el.tagName==='CANVAS'){W=el.width;H=el.height;k=W/r.width;sx=(myLo.x-r.left)*k;sy=(myLo.y-r.top)*(H/r.height);}
+  else{W=el.naturalWidth;H=el.naturalHeight;if(!W){x.restore();return;}const fit=getComputedStyle(el).objectFit;let s,ox=0,oy=0;
+    if(fit==='contain'||fit==='scale-down'){s=Math.min(r.width/W,r.height/H);ox=(r.width-W*s)/2;oy=(r.height-H*s)/2;}
+    else if(fit==='cover'){s=Math.max(r.width/W,r.height/H);ox=(r.width-W*s)/2;oy=(r.height-H*s)/2;}else s=r.width/W;
+    k=1/s;sx=(myLo.x-r.left-ox)*k;sy=(myLo.y-r.top-oy)*k;}
+  const vw=SW/MY_LOUPE_MAG*k,vh=SH/MY_LOUPE_MAG*k;x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
+  try{myLoBlit(x,el,W,H,sx-vw/2,sy-vh/2,vw,vh,PW,PH);}catch(e){}
+  x.restore();x.lineWidth=bw;x.strokeStyle='#c9a24a';x.save();x.translate(bw/2,bw/2);myLoPath(x,PW-bw,PH-bw,Math.max(1,R-bw/2));x.stroke();x.restore();}
+(function(){const st=document.createElement('style');st.id='v024';st.textContent=`#myLoupe{border-radius:${MY_LO_R}px}`;document.head.appendChild(st);})();
 
 async function boot(){
   registerBuiltinMy();await myCostumesInit();myLayoutSync();applyCostumeLayout();loadSave();resize();$('titleVer').textContent=VERSION;$('verTag').textContent=`やっこの冒険 ${VERSION}`;
