@@ -3,7 +3,7 @@ OCG7ALbjclGXpYdZh0BUy1VaAEUIgAhONHfdfjZm6666b1abdOfC5IQ90h/203tt45LZ9zmzPwMVEgng
 
 <script>
 'use strict';
-const VERSION='v0.24', VERSION_NAME='四角い ルーペの 版';
+const VERSION='v0.26', VERSION_NAME='起動の ％を 見なおした 版';
 /* Runtime CSS keeps earlier embedded asset chunks byte-identical to v0.5. */
 const wardLayoutV08=document.createElement('style');wardLayoutV08.id='v08-ward-layout';wardLayoutV08.textContent=`
 @media (orientation:portrait) {
@@ -230,7 +230,7 @@ const WARD_DISPLAY_IDS=Object.freeze(["basic","sailor","polka","lace","chiffon",
 const MY_COSTUMES=[];/* v0.9: とりこんだ自作衣装（この端末の IndexedDB から 起動時に登録） */
 /* v0.9.1: 実装ずみの とりこみ衣装（番号つき）と、iPhone で 次の版を つくるための ビルド情報（tools/build_html.py が 書きこむ） */
 const BUILTIN_MY=/*__BUILTIN_MY__*/[{"id":"v05_img_9538","art":true,"keepOrig":true,"file":"v05_img_9538_r2.png","title":"title_v05_img_9538_r2.png","ratio":1.82,"viewBox":[65,25,277,387],"since":"v0.14"}]/*__BUILTIN_MY_END__*/;
-const BUILD_INFO=/*__BUILD_INFO__*/{"v":1,"partBytes":16777216,"chunkStart":57353,"assetScripts":84,"assetEnd":305997295,"T":301989888,"mid":[295193168,1839440896,1633621834,3324034227,2287105538,2360403450,1534688591,2171656372],"postPrefix":"\n<script>","postSuffix":"<\/script>\n<\/body>\n<\/html>\n","partGit":["85f52838548b5edee0489f3561f7586de8818141","e02243bd23b739add5c1fee7cd66b9af8691acb2","9eb65bfbcee9737814da62e199aaab18aa7ccd00","0d89b02d00db5bb24ad6ace28560591c20f9eaed","bb8efae49545543b71b9ba78e3e4a8598075718a","4a43434f2ee52a97c5a88c018a1ee4f82679647c","77d0e0ef3747a73f6e2d60dd50716cb9d106e2ca","35856cb8a760bf2a4912c33e4c21b447ec57aa38","a72228a722a6fd7767ec7caadcb1e18af50d0dc8","123a131010b27b94e7190e8e314e9c4a84f034eb","cb22014ac97dfc173577b1a743c384e04b782c3f","37953393d63a60f87226cbb32eccc178402f5381","6eb48dc82f3bf3fa07530edb9146bfff0ef64d53","2e08d780da360805b44107460de6ae103e4ef005","13efd6ac685112c463748d3e438a4c74f61b8a30","fee8f8d2fbbd7e15dc35d9fd99a39ebf678e3814","38e936dd0cad79cb04385ea50f98986d7ce8c1dd","c413085fdf27a899dd38f0916791b3dc7aa0b229"],"partMid":[[1062702348,1610309041,3156165871,3081762781,3681949581,2996380213,1866260445,4236122930],[1449176436,1574040363,3077032398,502155273,2305147794,2306324671,3725249912,2784373089],[3226171654,3764321810,2883560582,1814523133,2454512132,2386156163,3107943050,2572725795],[425173885,160455612,3443244722,3420724554,1947817644,784372067,3154828174,4014861501],[707281318,3873548870,1747375238,3190186833,1336279045,2508785784,1644734290,3323846635],[3428143406,4287751981,3650449613,2751794124,2661179504,371848505,3214937779,2722675250],[2683276508,356262746,454086429,4234355608,809335948,3319539513,1873847504,3291993881],[376298911,171507964,820646652,1723267122,2978534778,3112849408,3523174375,986272079],[4058745401,2546996592,2862933987,4025045916,2135465210,1371440827,2790292761,1626790273],[1265112132,1167136360,1548313627,1842665333,455232391,399576418,1900719811,3532775503],[2572829336,269650550,1228184175,3017422088,3601448171,1754259944,2436354723,4024013514],[1254599836,763171188,830649334,3746612290,719176260,1359984264,2095766982,2979190720],[2232526863,2773072782,307262156,4244464783,2757885349,1368849439,3032915535,1096791421],[3094817132,2350476156,4151650988,1001922316,4137150801,2860728210,2332480301,3068930926],[1548567301,145080775,2922390894,677839626,3001340409,2395752751,2936021645,464014622],[360617087,455272864,2640937891,2348410124,1982325972,2541979134,1251462360,1303883054],[319922866,3183280987,1998290521,527635403,1877303248,1108850241,1095228927,3262912642],[295193168,1839440896,1633621834,3324034227,2287105538,2360403450,1534688591,2171656372]]}/*__BUILD_INFO_END__*/;
+const BUILD_INFO=/*__BUILD_INFO__*/{"v":1,"partBytes":16777216,"chunkStart":57353,"assetScripts":84,"assetEnd":305997295,"T":301989888,"mid":[2776220424,3150765158,1248118921,2476281537,3822276072,2773989461,4241133539,1770659479],"postPrefix":"\n<script>","postSuffix":"<\/script>\n<\/body>\n<\/html>\n","partGit":["b2b7387cff8fea5e7a851cf1a8f0e5697b17f2e7","e02243bd23b739add5c1fee7cd66b9af8691acb2","9eb65bfbcee9737814da62e199aaab18aa7ccd00","0d89b02d00db5bb24ad6ace28560591c20f9eaed","bb8efae49545543b71b9ba78e3e4a8598075718a","4a43434f2ee52a97c5a88c018a1ee4f82679647c","77d0e0ef3747a73f6e2d60dd50716cb9d106e2ca","35856cb8a760bf2a4912c33e4c21b447ec57aa38","a72228a722a6fd7767ec7caadcb1e18af50d0dc8","123a131010b27b94e7190e8e314e9c4a84f034eb","cb22014ac97dfc173577b1a743c384e04b782c3f","37953393d63a60f87226cbb32eccc178402f5381","6eb48dc82f3bf3fa07530edb9146bfff0ef64d53","2e08d780da360805b44107460de6ae103e4ef005","13efd6ac685112c463748d3e438a4c74f61b8a30","fee8f8d2fbbd7e15dc35d9fd99a39ebf678e3814","38e936dd0cad79cb04385ea50f98986d7ce8c1dd","c413085fdf27a899dd38f0916791b3dc7aa0b229"],"partMid":[[1092802499,3112267314,2946456871,3986907095,2412341245,313018215,2326830835,489266381],[3450696149,1258299324,290784969,344781447,365226483,4172997931,3622197443,973716304],[3540737312,2870989507,956524061,1144638285,196808266,1102371365,1452591931,2946478053],[3400852492,1920744339,2805881727,2664238346,655842832,463743002,4208409268,2802583524],[2820346309,3532972393,4288108875,3680278303,3106619059,3559127948,1406193032,3064896306],[2096024654,2817816466,3221084298,393918483,435284669,2349451965,86995802,3762556577],[3936742142,2476655400,1018289954,2236723630,904591514,2423077998,1344621933,66449062],[22205419,755598361,618314542,3612297727,1172231255,141624077,3065761019,13647901],[1119844580,4015432725,4237574349,3953400774,544129348,1449611899,298498909,3994781243],[122343325,2363459900,2535609783,3666832463,1895643458,4219297980,3948697208,3203249552],[2254474471,3657364187,4052095956,3028340050,3303579473,3052576914,222260364,2465507793],[1323473039,1388182052,4223948562,345271861,1512783743,1037455862,3967331826,2533464269],[2608481214,2558778886,3816212498,64004726,2868126475,1163582365,1817584022,3505655270],[703481594,2607182224,2582120838,2832249753,3679362392,1184596734,621963150,3267195862],[3783906084,853229409,582088131,3968341957,1864495794,1900439665,3583592176,2170342893],[3080305622,3357540621,1984078963,2077763645,619617524,2574007712,3243443254,1848388251],[3473506368,3605072426,23834059,3332780557,3229496068,3780690035,422018062,1095469269],[2776220424,3150765158,1248118921,2476281537,3822276072,2773989461,4241133539,1770659479]]}/*__BUILD_INFO_END__*/;
 const MY_NUMBERS={};
 /* v0.10: 衣装の 並び（order）・第2のひみつ（secret2）・けした衣装（deleted）・番号（numbers）の 上書き。iPhone の「実装」が 書きこむ */
 const LAYOUT_OVERRIDE=/*__LAYOUT__*/{"order":["basic","sailor","polka","lace","chiffon","crystal","lolita","princess","gothic","maid","hakama","gset15","chinaw","gset13","gset07","gset08","gset03","gset04","gset14","gset16","gset11","gset10","gnew10","gnew11","gset05","gset02","gset01","gset06","ynew_veil","gset09","ynew_blossom","ynew2_ribbon","gtear","ynew2_frill","ynew2_gold","ynew2_marine","gnew16","gnew15","ynew2_rose","ynew_maid","ynew_beige","ynew_lace","gnew13","gnew12","v8331_jewel_ice","gnew14","gset12","v8331_flower_veil","ynew2_bob","gsmile","ynew2_tennis","ynew_tennis_white","chinab","v04_img_9598","v05_img_9549","v05_img_9551","v04_img_9577","v04_img_9575","v04_img_9592","v04_img_9588","v04_img_9594","v04_img_9583","v04_img_9576","ynew3_lacebow","ynew4_wrap","ynew5_cape","ynew3_pearl","ynew3_sport","ynew5_pearl","ynew5_cross","v8331_star_veil","v8331_star_halter","v8331_star_short_veil","v8331_star_open_sheer","v8331_star_embroidery","v8331_star_lace","v8331_star_ribbon","v8331_star_satin","v8331_star_fine_lace","v8331_star_sheer_sleeveless","v8331_star_simple","v8331_star_smooth_onepiece","v8331_star_jewel_veil","v8331_star_snowflower_braids","v8331_ice_lace","v05_img_9544","v05_img_9540","v05_img_9538","v8331_star_snowflower_bob","v05_img_9531","v05_img_9532","v04_img_9566","v05_img_9565","v04_img_9569","v05_img_9561","v05_img_9560","ynew_longveil","ynew_tulle","ynew_sheer","ynew_moon","ynew2_snow","ynew4_icelace","goddess"],"secret2":{},"bare":"beforeGoddess","power":"order"}/*__LAYOUT_END__*/;
@@ -1482,7 +1482,7 @@ function openWard0(from){wardFrom=from;wardSel=ORDERED_COSTUMES().some(c=>c.id==
 function wardLocked(id){const c=id==='base'?BARE:CMAP[id];return !!c&&c!==BARE&&!cosOpen(c)&&(!c.special||c.secret2);}
 const WARD_FRONT_TITLE_IDS=new Set([...ALL_ADDED_COSTUME_IDS,"gnew10", "gnew15", "gnew16", "gset01", "gset02", "gset03", "gset04", "gset05", "ynew_blossom", "ynew_maid", "ynew_lace", "ynew_moon", "gset13", "ynew2_ribbon", "ynew2_bob", "ynew4_icelace", "ynew3_sport", "gnew11", "gnew13", "ynew2_tennis", "ynew2_marine", "gnew12", "ynew_veil", "ynew3_lacebow", "ynew3_pearl", "ynew_sheer", "gset06", "gset07", "gset08", "ynew5_cape", "ynew4_wrap", "ynew5_cross", "ynew5_pearl", "gsmile", "gtear", "ynew2_snow", "v8331_ice_lace", "v8331_jewel_ice", "base_ynew5_braid"]);
 function wardFrontFile(id){const k=id==='base'?'base_'+save.baseArt:id;return WARD_FRONT_TITLE_IDS.has(k)?TITLE_FRONT[k]:null;}
-async function selectWard(id){if(!ORDERED_COSTUMES().some(c=>c.id===id))return;const seq=++wardSequence;wardSel=id;wardDir=0;wardPaintKey='';wardGesture.reset();document.querySelectorAll('#wardGrid .cos').forEach(b=>b.classList.toggle('on',b.dataset.id===id));
+async function selectWard24(id){if(!ORDERED_COSTUMES().some(c=>c.id===id))return;const seq=++wardSequence;wardSel=id;wardDir=0;wardPaintKey='';wardGesture.reset();document.querySelectorAll('#wardGrid .cos').forEach(b=>b.classList.toggle('on',b.dataset.id===id));
   const tile=$('wardGrid').querySelector('.cos.on');if(tile){const g=$('wardGrid');if(tile.offsetLeft<g.scrollLeft||tile.offsetLeft+tile.offsetWidth>g.scrollLeft+g.clientWidth)tile.scrollIntoView({block:'nearest',inline:'nearest'});}
   const c=id==='base'?BARE:CMAP[id],shut=wardLocked(id),lock=(!!c.special&&!c.secret2)||shut,q=condText(c);
   const ptsInline=`<span class="wardPtsInline">${c.secret2?'第2のひみつ・必要ptなし':c.pts!=null?'必要ごほうび '+c.pts+'pt':'必要ごほうび 0pt'}</span>`;
@@ -2996,7 +2996,7 @@ function myAsk(msg,yes,no){return new Promise(res=>{const d=document.createEleme
 function openMyImport(o){o=o||{};MB=null;MI=myNewSession(o.from||'title');$('mcBatch')&&$('mcBatch').classList.add('hidden');$('mcBatchNav')&&$('mcBatchNav').classList.add('hidden');$('mcSave').textContent='この衣装を くわえる';showOnly('scrMyCos');$('scrMyCos').scrollTop=0;
   $('mcIntro').classList.remove('hidden');$('mcWork').classList.add('hidden');$('mcName').value='';
   if(o.edit)myLoadForEdit(o.edit);}
-function myBackToWard(selectId){const from=MI&&MI.from||'title';myStopAnim();MI=null;openWard(from);if(selectId&&ORDERED_COSTUMES().some(c=>c.id===selectId))selectWard(selectId);}
+function myBackToWard24(selectId){const from=MI&&MI.from||'title';myStopAnim();MI=null;openWard(from);if(selectId&&ORDERED_COSTUMES().some(c=>c.id===selectId))selectWard(selectId);}
 $('mcBack').onclick=()=>myBackToWard(null);
 $('mcPick').onclick=()=>{myFile.value='';myFile.click();};
 $('mcImplOpen').onclick=()=>openMyImplement();
@@ -4118,7 +4118,7 @@ function myWardExtras13(id){myWardExtras0(id);const c=CMAP[id];if(!c||c===BARE||
   $('myWardArt').onclick=()=>myOpenArtEdit(id);
   if($('myWardArtUndo'))$('myWardArtUndo').onclick=async()=>{if(!await myAsk(`『${myEsc0(myPlainName(c))}』の さしかえを やめて、いまの版の 絵に もどしますか？<br><small>この端末の さしかえた 絵は けします</small>`,'もどす','やめる'))return;
     await MyStore.del(id);myArtRevert(id);toast('もとの 絵に もどしました',2.5);myWardReopen(id);};}
-function myWardReopen(id){const from=typeof wardFrom!=='undefined'?wardFrom:'title';openWard(from);if(ORDERED_COSTUMES().some(c=>c.id===id))selectWard(id);}
+function myWardReopen24(id){const from=typeof wardFrom!=='undefined'?wardFrom:'title';openWard(from);if(ORDERED_COSTUMES().some(c=>c.id===id))selectWard(id);}
 async function myOpenArtEdit13(id){const c=CMAP[id];if(!c)return;const rec=await MyStore.get(id);const has=!!(rec&&rec.sources&&rec.sources.length&&(rec.rev||1)>=myCurRev(id));
   const opts=[],acts=[];if(has){opts.push('いまの 絵の 向きなどを なおす');acts.push(()=>openMyImport({from:wardFrom,edit:id}));}
   opts.push('べつの 絵に さしかえる（あたらしく えらぶ）');acts.push(()=>myStartReplace(id,rec));
@@ -4597,7 +4597,7 @@ function myTouchLinePath(x,st,from){const p=st.p,vx=MT.vr.x,vy=MT.vr.y;if(!p||p.
 function myTouchSize(){const st=$('mtStage'),w=Math.max(10,st.clientWidth),h=Math.max(10,st.clientHeight);MT.cw=w;MT.ch=h;MT.cv.width=Math.round(w*MT.dpr);MT.cv.height=Math.round(h*MT.dpr);}
 function myTouchFit(){const vr=MT.vr,s=Math.min(MT.cw/vr.w,MT.ch/vr.h)*0.96;MT.fit=s;MT.sc=s;MT.tx=(MT.cw-vr.w*s)/2;MT.ty=(MT.ch-vr.h*s)/2;}
 function myTouchRebuild(){const d=MT.img.data,vr=MT.vr;d.set(MT.base);for(const st of MT.list)myTouchStroke(d,MT.P,MT.C,vr.x,vr.y,vr.w,vr.h,MT.S,MT.SW,MT.SH,st,MT.held);MT.oc.getContext('2d').putImageData(MT.img,0,0);myTouchLines();}
-function myTouchPaint(){if(!MT||MT.raf)return;MT.raf=requestAnimationFrame(()=>{if(!MT)return;MT.raf=0;const x=MT.ctx,d=MT.dpr,c=MT.cv;x.setTransform(1,0,0,1,0,0);
+function myTouchPaint25(){if(!MT||MT.raf)return;MT.raf=requestAnimationFrame(()=>{if(!MT)return;MT.raf=0;const x=MT.ctx,d=MT.dpr,c=MT.cv;x.setTransform(1,0,0,1,0,0);
   const bg=MT_BGS[MT.bg];x.fillStyle=bg==='checker'?x.createPattern(MT.ck,'repeat'):bg;x.fillRect(0,0,c.width,c.height);
   x.setTransform(d*MT.sc,0,0,d*MT.sc,d*MT.tx,d*MT.ty);x.imageSmoothingEnabled=MT.sc<2.5;x.imageSmoothingQuality='high';
   if(MT.ghost){x.globalAlpha=0.3;x.drawImage(MT.gc,0,0);x.globalAlpha=1;}x.drawImage(MT.oc,0,0);x.globalAlpha=0.85;x.drawImage(MT.lc,0,0);x.globalAlpha=1;
@@ -4634,18 +4634,18 @@ function myTouchFill(p){const q=myTouchSrc(p),vr=MT.vr,X=Math.floor(q[0]),Y=Math
   /* 区間に（元の絵の 座標） */const runs=[];for(let y=0;y<h;y++){let x=0;const r=y*w;while(x<w){if(!seen[r+x]){x++;continue;}const a=x;while(x<w&&seen[r+x])x++;runs.push(y+vr.y,a+vr.x,x-1+vr.x);}}
   const st={m:MT.mode,k:'f',c:myTouchTag(),runs};myTouchStroke(D,MT.P,MT.C,vr.x,vr.y,vr.w,vr.h,S,SW,MT.SH,st,MT.held);MT.oc.getContext('2d').putImageData(MT.img,0,0);
   MT.list.push(st);MT.changed=true;myTouchPaint();toast(`${er?'けしました':'もどしました'}（${qt}点）`,1.4);}
-function myTouchDown(e){if(!MT)return;e.preventDefault();try{MT.cv.setPointerCapture(e.pointerId);}catch(_){}const p=myTouchPt(e);MT.ptrs.set(e.pointerId,p);
+function myTouchDown25(e){if(!MT)return;e.preventDefault();try{MT.cv.setPointerCapture(e.pointerId);}catch(_){}const p=myTouchPt(e);MT.ptrs.set(e.pointerId,p);
   if(MT.ptrs.size===1&&!MT.lock){MT.pend={t:performance.now(),p0:p,pts:[p]};MT.cursor=p;myTouchPaint();return;}
   if(MT.pend)MT.pend=null;if(MT.cur){if(MT.cur.p.length<=4){MT.cur=null;myTouchRebuild();}else myTouchEnd();}
   MT.cursor=null;MT.lock=true;const ps=[...MT.ptrs.values()];if(ps.length>=2){const[a,b]=ps;MT.gest={d:Math.hypot(a[0]-b[0],a[1]-b[1])||1,m:[(a[0]+b[0])/2,(a[1]+b[1])/2],sc:MT.sc,tx:MT.tx,ty:MT.ty};}myTouchPaint();}
-function myTouchMove(e){if(!MT||!MT.ptrs.has(e.pointerId))return;e.preventDefault();const p=myTouchPt(e);MT.ptrs.set(e.pointerId,p);
+function myTouchMove25(e){if(!MT||!MT.ptrs.has(e.pointerId))return;e.preventDefault();const p=myTouchPt(e);MT.ptrs.set(e.pointerId,p);
   if(MT.gest&&MT.ptrs.size>=2){const[a,b]=[...MT.ptrs.values()],g=MT.gest,d=Math.hypot(a[0]-b[0],a[1]-b[1])||1,m=[(a[0]+b[0])/2,(a[1]+b[1])/2];
     const s=Math.max(MT.fit*0.5,Math.min(Math.max(16,MT.fit*4),g.sc*d/g.d)),lx=(g.m[0]-g.tx)/g.sc,ly=(g.m[1]-g.ty)/g.sc;MT.sc=s;MT.tx=m[0]-lx*s;MT.ty=m[1]-ly*s;myTouchPaint();return;}
   if(MT.lock)return;MT.cursor=p;
   if(MT.bucket||MT.pick){if(MT.pend)MT.pend.pts.push(p);myTouchPaint();return;}
   if(MT.pend){const pd=MT.pend;pd.pts.push(p);if(Math.hypot(p[0]-pd.p0[0],p[1]-pd.p0[1])>6||performance.now()-pd.t>90){MT.pend=null;myTouchBegin(pd.pts);}myTouchPaint();return;}
   if(MT.cur)myTouchAdd(p);myTouchPaint();}
-function myTouchUp(e){if(!MT||!MT.ptrs.has(e.pointerId))return;const p=myTouchPt(e);MT.ptrs.delete(e.pointerId);
+function myTouchUp25(e){if(!MT||!MT.ptrs.has(e.pointerId))return;const p=myTouchPt(e);MT.ptrs.delete(e.pointerId);
   if(MT.pend&&MT.ptrs.size===0&&e.type==='pointerup'){const pd=MT.pend;MT.pend=null;
     if(MT.pick){if(Math.hypot(p[0]-pd.p0[0],p[1]-pd.p0[1])<14)myTouchPick(pd.p0);}else if(MT.bucket){if(Math.hypot(p[0]-pd.p0[0],p[1]-pd.p0[1])<14)myTouchFill(pd.p0);}else myTouchBegin(pd.pts);}
   if(MT.ptrs.size===0){MT.pend=null;myTouchEnd();MT.gest=null;MT.lock=false;MT.cursor=null;}else if(MT.ptrs.size===1)MT.gest=null;
@@ -4674,7 +4674,7 @@ myHeldScr.innerHTML=`<div class="card"><div class="cmpHead"><h2 id="mhTitle">絵
 <p class="cmpIntro">なおしたい 絵を タップしてください。🖌 で すけた ところを もどし、🧽 で よけいな ところを けします。🪣 は 同じ 色の ところを 一気に（✏️ 線で しきると その むこうへは ひろがらない）。<br><small>元の絵が ないので、ファイルに のこっている 色で もどします。色が のこっていない ところは まわりの 色で うめます。</small></p>
 <div id="mhGrid"></div><button class="btn" id="mhSave">保存する（この端末で すぐ 入れかわる）</button></div>`;
 document.body.appendChild(myHeldScr);SCREENS.push('scrMyHeld');
-async function openMyHeld(id){const c=CMAP[id],a=ATLAS.yasuko.costumes[id];if(!c||!a){toast('この 衣装は なおせません',3);return;}const tf=TITLE_FRONT[id]||null;
+async function openMyHeld24(id){const c=CMAP[id],a=ATLAS.yasuko.costumes[id];if(!c||!a){toast('この 衣装は なおせません',3);return;}const tf=TITLE_FRONT[id]||null;
   try{myBusy(true,'絵を ひらいています',0.3);const raw=await myRawPixels(a.file);myBusy(true,'絵を ひらいています',0.7);const traw=tf?await myRawPixels(tf):null;myBusy(false);
     if(!raw){toast('この 絵は ひらけませんでした',3);return;}
     const r=raw.w/(a.cw*a.cols);MH={id,a,tf,raw,traw,cw:Math.round(a.cw*r),ch:Math.round(a.ch*r),ratio:r,edit:new Map(),lists:new Map(),from:typeof wardFrom!=='undefined'?wardFrom:'title'};
@@ -4996,7 +4996,7 @@ function myDragEnd(ok){const D=MY_DRAG;MY_DRAG=null;if(!D)return;cancelAnimation
 #cmpList .cdiv{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:7px 0 1px}#cmpList .cdiv span:last-child{font-size:11.5px;font-weight:bold;color:#6b3fa0;border-bottom:2px dashed #c9b3e6;padding:0 2px}
 #artViewerName .ordNo{font-size:13px}#artViewerName .vSide{font-size:11px;color:#7a5a40;font-weight:normal}`;document.head.appendChild(st);})();
 /* ---- 並べかえ画面にも 件数 ---- */
-function myRenderOrder(){myRenderOrder14();const list=$('moList');if(!list)return;let el=$('moCounts');if(!el){el=document.createElement('div');el.id='moCounts';list.before(el);}
+function myRenderOrder24(){myRenderOrder14();const list=$('moList');if(!list)return;let el=$('moCounts');if(!el){el=document.createElement('div');el.id='moCounts';list.before(el);}
   const ids=myOrderState().ids.filter(id=>CMAP[id]),s2=ids.filter(id=>CMAP[id].secret2).length,fav=ids.filter(id=>myFavHas(id)).length+(myFavHas('base')?1:0);
   const cand=[...MY_CAND.keys()].filter(id=>ids.includes(id)).length,bd=myBuiltDeleted(),del=[...myDeletedIds()].filter(id=>!bd.has(id)).length;
   el.innerHTML=`衣装 <b>${ids.length}</b>着＋素体 8 ・ 削除候補 <b>${cand}</b> ・ けす（実装まえ） <b>${del}</b> ・ ひみつ <b>${s2}</b>着＋素体 ・ お気に入り <b>${fav}</b>`;}
@@ -5316,14 +5316,14 @@ function myOrdNum(c){if(!myNumImpl())return myOrdNum20(c);if(c===BARE){const r=m
 function myImportNoLine(){MY_NUM_CAT++;try{return myImportNoLine20.apply(this,arguments);}finally{MY_NUM_CAT--;}}
 function myBatchNoHtml(){MY_NUM_CAT++;try{return myBatchNoHtml20.apply(this,arguments);}finally{MY_NUM_CAT--;}}
 function mySortLabel(){return mySortImpl()?'並び：実装順':'並び：分類順';}
-function myWardFav(id){myWardFav20(id);try{myWardSortChip();}catch(e){}}
+function myWardFav24(id){myWardFav20(id);try{myWardSortChip();}catch(e){}}
 /* 衣装えらび: ★ の 行の 右に「並び」 */
 function myWardSortChip21(){const inf=$('wardInfo');if(!inf)return;let b=$('wardSortBtn');if(!b){b=document.createElement('button');b.id='wardSortBtn';}
   b.className='sortChip'+(mySortImpl()?' on':'');b.textContent=mySortLabel();b.setAttribute('aria-label','並び順を 切りかえる（分類順・実装順）');
   b.onclick=()=>{try{b.blur();}catch(e){}mySortSet(!mySortImpl());const sel=wardSel;openWard(wardFrom);if(sel&&myWardList().some(c=>(c===BARE?'base':c.id)===sel))selectWard(sel);setTimeout(()=>{const i=$('wardInfo');if(i)i.scrollTop=0;},60);toast(mySortImpl()?'実装した 順に 並べました（番号も 実装の 番号）':'分類の 順に 並べました',2);};
   const st=inf.querySelector('.stars');if(st){let line=st.parentElement&&st.parentElement.classList.contains('wardStarLine')?st.parentElement:null;if(!line){line=document.createElement('div');line.className='wardStarLine';st.before(line);line.appendChild(st);}line.appendChild(b);}else inf.appendChild(b);}
 function myManFavBar(){return myManFavBar20().replace('<div class="manFavBar">',`<div class="manFavBar"><button class="favOnly sortBtn${mySortImpl()?' on':''}" id="manSortBtn">${mySortLabel()}</button>`);}
-async function openManual(tab){await openManual20(tab);const b=$('manSortBtn');if(b)b.onclick=()=>{mySortSet(!mySortImpl());openManual('costume').then(()=>{try{$('manBody').scrollTop=0;}catch(e){}});};}
+async function openManual24(tab){await openManual20(tab);const b=$('manSortBtn');if(b)b.onclick=()=>{mySortSet(!mySortImpl());openManual('costume').then(()=>{try{$('manBody').scrollTop=0;}catch(e){}});};}
 /* ---- ② タイトル ---- */
 function myTitleTopMin(cv){const el=$('titleCosLabel');if(!el||el.style.display==='none'||!el.offsetHeight||!cv)return 0;return el.offsetTop+el.offsetHeight-cv.offsetTop+10;}/* +10: すきま 4 と 上下に ゆれる（bob）6 */
 function titleGeom(zoom){const c=$('titleChar');if(!c)return null;const r=c.getBoundingClientRect();if(r.width<10||r.height<10)return null;
@@ -5350,7 +5350,7 @@ function myCosGuard21(){if(typeof save==='undefined'||!save)return;const id=save
   if(id==='base')ok=secret2Open();else{const c=CMAP[id];ok=!!c&&cosOpen(c)&&ORDERED_COSTUMES().includes(c);}
   if(!ok){save.costume='basic';try{writeSave();}catch(e){}}}
 function toTitle(){try{myCosGuard();}catch(e){}return toTitle20.apply(this,arguments);}
-function openWard(from){try{myCosGuard();}catch(e){}return openWard20(from);}
+function openWard24(from){try{myCosGuard();}catch(e){}return openWard20(from);}
 (function(){const w0=$('btnWipeYes').onclick;$('btnWipeYes').onclick=function(){if(w0)w0.apply(this,arguments);try{save.costume='basic';save.baseArt='B';writeSave();wardSel='basic';wardPaintKey='';myCosGuard();toTitle();}catch(e){console.warn(e);}};})();
 (function(){const st=document.createElement('style');st.id='v021';st.textContent=`#scrTitle #titleChar{margin-bottom:-10px}
 #wardInfo .wardStarLine{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -5486,6 +5486,119 @@ function myLoDraw(){myLoRaf=0;if(!myLo||!myLo.on)return;const el=myLo.el,r=el.ge
   try{myLoBlit(x,el,W,H,sx-vw/2,sy-vh/2,vw,vh,PW,PH);}catch(e){}
   x.restore();x.lineWidth=bw;x.strokeStyle='#c9a24a';x.save();x.translate(bw/2,bw/2);myLoPath(x,PW-bw,PH-bw,Math.max(1,R-bw/2));x.stroke();x.restore();}
 (function(){const st=document.createElement('style');st.id='v024';st.textContent=`#myLoupe{border-radius:${MY_LO_R}px}`;document.head.appendChild(st);})();
+
+
+/* ============ v0.25 ひみつの 切りかえ・けす（衣装えらび・マニュアル）／横スクロールを たもつ／はみ出し ============
+   ① 管理者モード（ふたつめの ひみつ 解放中）だけ: 衣装えらびの えらんだ 衣装の 下と、マニュアル（衣装）の 各衣装に
+      「☐ 第2の ひみつ」（並べかえ画面の「ひみつ」と 同じ）と「けす」（並べかえ画面の「けす」と 同じ。実装まえは 並べかえ画面で もどせる）。
+      まだ 実装していない とりこみ衣装の「けす」も これに まとめる（素体の 枠で つかっている ときの 注意も 同じ）。
+   ② 衣装えらびの 小さな 絵の 横スクロール: お気に入り・絵を なおす・なまえ・さしかえを やめる・素体の 枠・とりこみの なおし・ひみつ・けす の あとも
+      位置を たもつ（iPhone で 一覧が 基本衣装まで もどっていた）。指で うごかして いないのに いちばん 左（基本衣装）まで もどった ときも もとへ もどす。
+   ③ 「絵を なおす」の 見出しが 1行の まま 画面の 外に 出ていた（v0.22 の .cmpHead h2 の nowrap）→ その 画面は 折り返す。 */
+var MY_WS={sl:0,user:0,last:0,mute:0,keep:null,mt:0},MY_ORD_SKIP=false;
+function myWsG(){return $('wardGrid');}
+function myWsVis(){const s=$('scrWard');return!!s&&!s.classList.contains('hidden');}
+function myWsMute(ms){const t=Date.now()+ms;if(t>MY_WS.mute)MY_WS.mute=t;clearTimeout(MY_WS.mt);
+  MY_WS.mt=setTimeout(()=>{const g=myWsG();if(g&&myWsVis()&&Date.now()>=MY_WS.mute-5)MY_WS.sl=g.scrollLeft;},Math.max(0,MY_WS.mute-Date.now())+30);}
+function myWsShow(sel){const g=myWsG(),t=sel&&g&&g.querySelector(`.cos[data-id="${CSS.escape(sel)}"]`);if(!t)return;
+  const gl=g.getBoundingClientRect().left,tl=t.getBoundingClientRect().left-gl;if(tl<0||tl+t.offsetWidth>g.clientWidth){myWsMute(400);g.scrollLeft+=tl-(g.clientWidth-t.offsetWidth)/2;}}
+/* 位置を sl に（iPhone は 画面を 出した 直後に きかない ことが あるので 何回か）。とちゅうで 指が ふれたら やめる */
+function myWsSet(sl,sel){const g=myWsG();if(!g)return;const t0=Date.now();myWsMute(950);MY_WS.sl=sl;
+  const go=last=>{if(!myWsVis()||MY_WS.user>t0)return;if(Math.abs(g.scrollLeft-sl)>1)g.scrollLeft=sl;if(last&&sel)myWsShow(sel);};
+  go(false);requestAnimationFrame(()=>{go(false);requestAnimationFrame(()=>go(false));});[60,180,400].forEach(t=>setTimeout(()=>go(false),t));setTimeout(()=>go(true),720);}
+(function(){const g=myWsG();if(!g)return;const u=()=>{MY_WS.user=Date.now();};
+  ['pointerdown','touchstart','touchmove','touchend','pointerup','wheel','keydown'].forEach(ev=>g.addEventListener(ev,u,{passive:true}));
+  g.addEventListener('scroll',()=>{if(!myWsVis())return;const now=Date.now(),sl=g.scrollLeft;
+    if(now-MY_WS.user<1500||now-MY_WS.last<300){MY_WS.last=now;MY_WS.sl=sl;return;}/* 指（慣性も） */
+    if(now<MY_WS.mute)return;/* ゲームが うごかした */
+    const t=g.querySelector('.cos'),tw=t?t.offsetWidth:80;
+    if(sl<4&&MY_WS.sl>tw)myWsSet(MY_WS.sl);else MY_WS.sl=sl;},{passive:true});})();/* もどすのは「指も ゲームも うごかして いないのに いちばん 左（基本衣装）へ もどった」ときだけ */
+function openWard(from){const k=MY_WS.keep;MY_WS.keep=null;myWsMute(1000);const r=openWard24(from);
+  if(k&&myWsVis()){const L=myWardList().map(c=>c===BARE?'base':c.id);let sel=k.sel&&L.includes(k.sel)?k.sel:(k.alt&&L.includes(k.alt)?k.alt:null);
+    if(sel&&sel!==wardSel)selectWard(sel);myWsSet(k.sl,sel);}
+  return r;}
+/* ゲームが 衣装を えらぶ ときの スクロール（えらんだ 衣装を 見える ところへ）は 正しい うごき */
+function selectWard(id){myWsMute(600);return selectWard24(id);}
+function myWardReopen(id){MY_WS.keep={sel:id,sl:MY_WS.sl};const from=typeof wardFrom!=='undefined'?wardFrom:'title';openWard(from);}
+function myBackToWard(selectId){MY_WS.keep={sel:selectId||wardSel,sl:MY_WS.sl};return myBackToWard24(selectId);}
+function myRenderOrder(){if(MY_ORD_SKIP)return;return myRenderOrder24();}
+/* ---- ① ---- */
+function myS2Box(id,where){const c=CMAP[id],lb=document.createElement('label'),cb=document.createElement('input');lb.className='s2Tog';cb.type='checkbox';cb.checked=!!(c&&c.secret2);cb.dataset.s2=id;
+  cb.onclick=e=>e.stopPropagation();cb.onchange=()=>myAdmS2(id,cb.checked,where);lb.onclick=e=>e.stopPropagation();lb.append(cb,document.createTextNode('第2の ひみつ'));return lb;}
+function myAdmBox(id,where){const c=id==='base'?BARE:CMAP[id];if(!c||c===BARE)return null;const box=document.createElement('div');box.className='admRow';box.dataset.adm=id;
+  box.innerHTML='<span class="admT">管理</span>';if(!c.special)box.appendChild(myS2Box(id,where));
+  if(myCanDelete(id)){const d=document.createElement('button');d.className='btn warn small admDel';if(where==='ward')d.id='myWardDel';/* 前の版の「けす」と 同じ id */d.textContent='けす';d.onclick=e=>{e.stopPropagation();myAdmDel(id,where);};box.appendChild(d);}
+  return box.children.length>1?box:null;}
+function myWardTileS2(id){const c=CMAP[id],t=myWsG()&&myWsG().querySelector(`.cos[data-id="${CSS.escape(id)}"]`);if(!c||!t)return;let s=t.querySelector('.tS2');
+  if(c.secret2&&!s){s=document.createElement('span');s.className='s2c tS2';s.textContent='ひみつ';t.appendChild(s);}else if(!c.secret2&&s)s.remove();}
+function myAdmS2(id,on,where){const st=myOrderState();if(!(id in st.s2)){toast('この 衣装は 第2の ひみつに できません',2.5);return;}
+  const a=where==='man'?myManAnchor(id):null;st.s2[id]=!!on;mySaveLayoutDraft(st.ids,st.s2);
+  toast((on?'第2の ひみつに しました':'第2の ひみつから はずしました')+'<br><small>この端末では すぐ。「実装」すると 次の版に 入ります</small>',2.6);
+  if(where==='ward'){if(!myWsVis())return;myWardTileS2(id);myWsMute(700);selectWard(id);}else myManRefresh(a);}
+async function myAdmDel(id,where){const L=(where==='ward'?myWardList():myManList()).map(c=>c===BARE?'base':c.id),i=L.indexOf(id),next=L[i+1]||L[i-1]||'basic';
+  const g=myWsG(),sl=where==='ward'&&g?g.scrollLeft:MY_WS.sl,a=where==='man'?myManAnchor(id,next):null;
+  MY_ORD_SKIP=true;try{await myDeleteCostume(id);}finally{MY_ORD_SKIP=false;}
+  if(ORDERED_COSTUMES().some(c=>c.id===id))return;/* やめた */
+  if(Array.isArray(save.owned)&&save.owned.includes(id)&&!CMAP[id]){save.owned=save.owned.filter(x=>x!==id);writeSave();}
+  if(where==='ward'){MY_WS.keep={sel:next,sl};openWard(wardFrom);}else await myManRefresh(a);}
+function myWardAdm25(id){const sw=$('scrWard');if(sw)sw.classList.remove('hasAdm');if(!secret2Open()||!myWsVis())return;const wi=$('wardInfo'),row=wi&&wi.querySelector('.wardActs');if(!row||wi.querySelector('.admRow'))return;
+  const box=myAdmBox(id,'ward');if(!box)return;const old=row.querySelector('#myWardDel');if(old&&box.querySelector('.admDel'))old.remove();row.after(box);sw.classList.add('hasAdm');/* 管理の 行が 見える ように 説明の 箱を 少し 高く */}
+/* 絵を なおす の 見出し: 見出しは「絵を なおす」だけ、衣装の 番号と 名前は その 下の 行（はばいっぱいで 折り返す） */
+async function openMyHeld(id){const r=await openMyHeld24(id);const h=$('mhTitle');if(h&&/ の 絵を なおす$/.test(h.innerHTML)){const nm=h.innerHTML.replace(/ の 絵を なおす$/,'');h.textContent='絵を なおす';
+    let d=$('mhName');if(!d){d=document.createElement('div');d.id='mhName';const hd=h.closest('.cmpHead');if(hd)hd.after(d);}d.innerHTML=nm;}return r;}
+function myWardFav(id){myWardFav24(id);try{myWardAdm25(id);}catch(e){console.warn(e);}
+  const fb=$('wardFavBtn');if(fb&&!fb.dataset.hold){fb.dataset.hold='1';const h=fb.onclick;fb.onclick=function(e){const g=myWsG(),sl=g?g.scrollLeft:MY_WS.sl,r=h?h.call(this,e):undefined;myWsSet(sl);return r;};}}
+/* マニュアル（衣装） */
+function myManRow(id){const b=$('manBody'),f=id&&b&&b.querySelector(`[data-fav="${CSS.escape(id)}"]`);return f?f.closest('.mrow'):null;}
+function myManAnchor(id,alt){const b=$('manBody');if(!b)return null;const r=myManRow(id)||myManRow(alt);return{id,alt,top:b.scrollTop,off:r?r.getBoundingClientRect().top-b.getBoundingClientRect().top:null};}
+async function myManRefresh(a){await openManual('costume');const b=$('manBody');if(!a||!b)return;
+  const go=()=>{const r=myManRow(a.id)||myManRow(a.alt);if(r&&a.off!=null)b.scrollTop+=r.getBoundingClientRect().top-b.getBoundingClientRect().top-a.off;else b.scrollTop=a.top;};
+  go();requestAnimationFrame(()=>{go();setTimeout(go,120);});}
+function myManAdm25(){if(!secret2Open())return;const b=$('manBody');if(!b)return;
+  b.querySelectorAll('.mrow.manualCostume').forEach(row=>{if(row.querySelector('.admRow'))return;const f=row.querySelector('[data-fav]'),mt=row.querySelector('.mt');if(!f||!mt)return;
+    const box=myAdmBox(f.dataset.fav,'man');if(box)mt.appendChild(box);});}
+async function openManual(tab){const r=await openManual24(tab);try{myManAdm25();}catch(e){console.warn(e);}return r;}
+(function(){const st=document.createElement('style');st.id='v025';st.textContent=`#wardInfo .admRow,#manBody .admRow{display:flex;flex-wrap:wrap;gap:6px 10px;justify-content:center;align-items:center;margin:5px auto 2px;padding:2px 8px;border:1.5px dashed #d9b98a;border-radius:10px;background:#fffaf0;font-size:14px;line-height:1.2;max-width:100%;box-sizing:border-box}
+#manBody .admRow{justify-content:flex-start;margin:6px 0 0}
+.admRow .admT{font-size:11.5px;color:#9a7a5a;font-weight:700}
+.admRow .s2Tog{display:inline-flex;align-items:center;gap:5px;font-weight:700;color:#7a3b1e;min-height:34px;white-space:nowrap;cursor:pointer}
+.admRow .s2Tog input{width:20px;height:20px;margin:0;accent-color:#b0475f}
+.admRow .btn.small{flex:0 0 auto;width:auto!important;min-width:0!important;min-height:34px;padding:2px 14px!important;font-size:14px!important;margin:0!important}
+.cmpHead h2{min-width:0}
+#scrMyHeld .cmpHead h2{white-space:normal;overflow-wrap:anywhere;flex:1 1 auto;line-height:1.3}
+#mhName{font-size:18px;font-weight:700;color:var(--wine,#8e2f45);margin:4px 0 2px;line-height:1.35;overflow-wrap:anywhere}
+@media (orientation:portrait){#scrWard.hasAdm #wardInfo,#scrWard.hasAdm .wardTop #wardInfo{max-height:clamp(87px,calc(11dvh + 42px),130px)!important}}`;document.head.appendChild(st);})();
+
+
+/* ============ v0.26 起動の ％・絵を なおす の ペン先 ============
+   ① 起動の ％: ページの はじめ（build_html の 最初の script）が、読んだ 文字の 量で 0〜90％ を 出す（前は 先に 読む 絵 33まとまり だけで 100％ に なっていた）。
+      ここ（ゲームの 本体）は 動きはじめたら window.__go を 立てて、絵の 準備（90〜100％）の 数字を 出す。
+   ② 絵を なおす（🖌 もとに もどす・🧽 けす・✏️ 線）: 指 1本の とき、ペン先（丸）を 指より MY_PEN_OFF px 上に 出す。丸から 指まで 点線。
+      🪣 バケツ・💧 色とり（タップ）・2本指（うごかす・拡大）は 指の ところの まま。ペン（Apple Pencil）・マウスも ずらさない。 */
+try{clearInterval(window.__lp);}catch(e){}window.__go=1;
+(function(){const b=$('loadBar'),m=$('loadMsg');if(!b||!b.firstChild||!m)return;const obs=[];
+  const say=()=>{const s=$('scrLoad');if(!s||s.classList.contains('hidden'))return;const w=parseFloat(b.firstChild.style.width)||0;
+    if(w>=90&&m.textContent!=='絵を よみこんでいます…'){const t='じゅんびしています '+Math.min(100,Math.round(w))+'%';if(m.textContent!==t)m.textContent=t;}};
+  try{const o1=new MutationObserver(say),o2=new MutationObserver(say);o1.observe(b.firstChild,{attributes:true,attributeFilter:['style']});o2.observe(m,{childList:true,characterData:true,subtree:true});obs.push(o1,o2);}catch(e){}
+  if((parseFloat(b.firstChild.style.width)||0)<90)b.firstChild.style.width='90%';say();
+  const iv=setInterval(()=>{const s=$('scrLoad');if(!s||s.classList.contains('hidden')){obs.forEach(o=>o.disconnect());clearInterval(iv);}},400);/* 起動が おわったら 見ない（あとの 絵の 読みこみは 前の まま） */})();
+const MY_PEN_OFF=72;
+function myPenOn(e){return!!MT&&e.pointerType==='touch'&&!MT.bucket&&!MT.pick;}
+function myPenEv(e,dy){return{pointerId:e.pointerId,pointerType:e.pointerType,type:e.type,clientX:e.clientX,clientY:e.clientY-dy,preventDefault:()=>e.preventDefault(),target:e.target};}
+function myTouchDown(e){if(!MT)return myTouchDown25(e);MT.penIds=MT.penIds||new Map();
+  if(MT.ptrs.size>=1){/* 2本目 → 1本目も 指の ところに もどしてから（うごかす・拡大の 中心が ずれない ように） */
+    for(const [id,dy] of MT.penIds){const p=MT.ptrs.get(id);if(p)MT.ptrs.set(id,[p[0],p[1]+dy]);}MT.penIds.clear();MT.cursor=null;return myTouchDown25(e);}
+  if(myPenOn(e)){MT.penIds.set(e.pointerId,MY_PEN_OFF);return myTouchDown25(myPenEv(e,MY_PEN_OFF));}
+  return myTouchDown25(e);}
+function myTouchMove(e){const dy=MT&&MT.penIds&&MT.penIds.get(e.pointerId);return myTouchMove25(dy?myPenEv(e,dy):e);}
+function myTouchUp(e){const dy=MT&&MT.penIds&&MT.penIds.get(e.pointerId);if(dy)MT.penIds.delete(e.pointerId);return myTouchUp25(dy?myPenEv(e,dy):e);}
+/* 丸から 指までの 点線（ペンの 軸） */
+function myTouchPaint(){const r=myTouchPaint25();if(!MT)return r;if(MT.penRaf)cancelAnimationFrame(MT.penRaf);MT.penRaf=requestAnimationFrame(()=>{if(!MT)return;MT.penRaf=0;
+  const c=MT.cursor,id=MT.penIds&&MT.penIds.size?[...MT.penIds.keys()][0]:null;if(!c||id==null||MT.bucket||MT.pick||MT.ptrs.size!==1)return;
+  const x=MT.ctx,d=MT.dpr,rad=(MT.line?MT_LSIZES:MT_SIZES)[MT.size]/2,dy=MT.penIds.get(id);x.save();x.setTransform(d,0,0,d,0,0);
+  const ln=(w,col,dash)=>{x.beginPath();x.moveTo(c[0],c[1]+rad+2);x.lineTo(c[0],c[1]+dy);x.lineWidth=w;x.setLineDash(dash);x.strokeStyle=col;x.stroke();};
+  ln(4,'rgba(40,20,30,.5)',[]);ln(2,'rgba(255,255,255,.95)',[5,4]);/* 白い 点線に こい ふち（白い 服や はだの 上でも 見える） */
+  x.setLineDash([]);x.beginPath();x.arc(c[0],c[1],1.8,0,Math.PI*2);x.fillStyle=MT.mode==='e'&&!MT.line?'#ff6b6b':'#ffe08a';x.fill();x.restore();});return r;}
 
 async function boot(){
   registerBuiltinMy();await myCostumesInit();myLayoutSync();applyCostumeLayout();loadSave();resize();$('titleVer').textContent=VERSION;$('verTag').textContent=`やっこの冒険 ${VERSION}`;
